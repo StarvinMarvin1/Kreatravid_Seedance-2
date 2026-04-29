@@ -35,6 +35,39 @@ const SEEDANCE_PROMPT_MAX = Math.min(
   12000,
   Math.max(2000, Number(process.env.SEEDANCE_PROMPT_MAX) || 9000)
 );
+/* fal DurationEnum: auto | 4 … 15 (seconds) */
+const SEEDANCE_DURATION_MIN = 4;
+const SEEDANCE_DURATION_MAX = 15;
+/** Wall-clock window when the user turns off “use full original length” (first N seconds only). */
+const REMIX_SOURCE_FIRST_SECONDS = 15;
+
+/** Extra seconds added to inferred Seedance duration when remix notes ask for more spoken copy (clamped with max duration). */
+function readVoiceoverBonusSeconds() {
+  const n = Number(process.env.SEEDANCE_VO_BONUS_SEC);
+  if (!Number.isFinite(n) || n <= 0) {
+    return 2;
+  }
+  return Math.min(5, Math.max(1, Math.floor(n)));
+}
+
+/**
+ * True when the user likely needs more wall time for voice-over (same visual timeline would be too short).
+ */
+function remixNotesSuggestExtendedVoiceover(notes) {
+  const t = String(notes || "").trim();
+  if (!t) {
+    return false;
+  }
+  const s = t.toLowerCase();
+  return (
+    /проговор|озвуч|зачитай|больше\s+текста|мо(и|й)\s+слов|их\s+слов|словами|разверн(уть|и|ё|е).{0,12}(реч|озвуч|текст)|голосом\s+автора|подробнее\s+(расскаж|объясн)/.test(
+      s
+    ) ||
+    /voice[\s-]*over|read\s+(my|the|this)\s+(text|script|words)|say\s+more|speak\s+(my|the|this|these)\s+words|read\s+aloud|longer\s+(speech|narration|voice)|extra\s+dialogue|more\s+dialogue|\bnarrat/.test(
+      s
+    )
+  );
+}
 
 function ensureDirs() {
   fs.mkdirSync(STORAGE_ROOT, { recursive: true });
@@ -251,15 +284,232 @@ function saveRemixIndex(data) {
   fs.renameSync(tmp, REMIX_INDEX_PATH);
 }
 
-function buildSeedancePrompt(breakdownText) {
+function mmSsToSeconds(mmStr, ssStr) {
+  const mm = parseInt(String(mmStr), 10);
+  const ss = parseInt(String(ssStr), 10);
+  if (!Number.isFinite(mm) || !Number.isFinite(ss) || mm < 0 || ss < 0 || ss > 59) {
+    return null;
+  }
+  return mm * 60 + ss;
+}
+
+function formatMmSsFromSeconds(totalSec) {
+  const s = Math.max(0, Math.floor(Number(totalSec) || 0));
+  const mm = Math.floor(s / 60);
+  const ss = s % 60;
+  return mm + ":" + String(ss).padStart(2, "0");
+}
+
+/**
+ * Keeps only time-coded segments that overlap [0, wallSec); clips a segment’s end time to wallSec if needed.
+ * Assumes segments are roughly chronological (same as Gemini output).
+ */
+function truncateBreakdownToFirstWallSeconds(text, wallSec) {
+  const W = Number(wallSec);
+  if (!Number.isFinite(W) || W <= 0) {
+    return String(text || "");
+  }
+  const raw = String(text || "");
+  const lines = raw.split(/\r?\n/);
+  const headerRe = /^(.+)\(\s*(\d{1,2}):(\d{2})\s*[\u2013\u2014\-]\s*(\d{1,2}):(\d{2})\s*\)\s*:\s*$/;
+  const blocks = [];
+  let i = 0;
+  const preamble = [];
+  while (i < lines.length && !headerRe.test(lines[i])) {
+    preamble.push(lines[i]);
+    i++;
+  }
+  while (i < lines.length) {
+    const line = lines[i];
+    const m = line.match(headerRe);
+    if (!m) {
+      i++;
+      continue;
+    }
+    const start = mmSsToSeconds(m[2], m[3]);
+    const end = mmSsToSeconds(m[4], m[5]);
+    i++;
+    const body = [];
+    while (i < lines.length && !headerRe.test(lines[i])) {
+      body.push(lines[i]);
+      i++;
+    }
+    blocks.push({
+      titlePart: m[1].trimEnd(),
+      start: start,
+      end: end,
+      body: body
+    });
+  }
+  if (!blocks.length) {
+    return raw;
+  }
+  const out = [];
+  const preJoin = preamble.join("\n").trim();
+  if (preJoin) {
+    out.push(preamble.join("\n"));
+  }
+  for (let j = 0; j < blocks.length; j++) {
+    const b = blocks[j];
+    if (b.start == null || b.end == null) {
+      continue;
+    }
+    if (b.start >= W) {
+      break;
+    }
+    const endClamped = Math.max(b.start, Math.min(b.end, W));
+    const newHeader =
+      b.titlePart +
+      " (" +
+      formatMmSsFromSeconds(b.start) +
+      "\u2013" +
+      formatMmSsFromSeconds(endClamped) +
+      "):";
+    out.push(newHeader);
+    if (b.body.length) {
+      out.push(b.body.join("\n"));
+    }
+    if (b.end > W) {
+      break;
+    }
+  }
+  const joined = out.join("\n").trim();
+  return joined || raw;
+}
+
+/**
+ * Largest segment end time from breakdown time ranges (Gemini format), in seconds.
+ * Matches e.g. (0:00–0:15): or 0:04 – 0:10: at line start.
+ */
+function inferScenarioDurationSeconds(breakdownText) {
+  const raw = String(breakdownText || "");
+  let maxEnd = 0;
+  let any = false;
+  const parenRe =
+    /\(\s*(\d{1,2}):(\d{2})\s*[\u2013\u2014\-]\s*(\d{1,2}):(\d{2})\s*\)/g;
+  let m;
+  while ((m = parenRe.exec(raw)) !== null) {
+    const end = mmSsToSeconds(m[3], m[4]);
+    if (end != null) {
+      any = true;
+      if (end > maxEnd) {
+        maxEnd = end;
+      }
+    }
+  }
+  const lineRe =
+    /^[^\S\r\n]*(\d{1,2}):(\d{2})\s*[\u2013\u2014\-]\s*(\d{1,2}):(\d{2})\s*:/gm;
+  while ((m = lineRe.exec(raw)) !== null) {
+    const end = mmSsToSeconds(m[3], m[4]);
+    if (end != null) {
+      any = true;
+      if (end > maxEnd) {
+        maxEnd = end;
+      }
+    }
+  }
+  if (!any || maxEnd <= 0) {
+    return null;
+  }
+  return maxEnd;
+}
+
+function breakdownToSeedanceDurationEnum(breakdownText, opts) {
+  const extraRaw =
+    opts && Number.isFinite(opts.extraSeconds) && opts.extraSeconds > 0
+      ? Math.floor(opts.extraSeconds)
+      : 0;
+  const extra = Math.min(SEEDANCE_DURATION_MAX, Math.max(0, extraRaw));
+  const sec = inferScenarioDurationSeconds(breakdownText);
+  if (sec == null) {
+    const fb = String(process.env.SEEDANCE_DURATION_FALLBACK || "auto")
+      .trim()
+      .toLowerCase();
+    if (fb === "auto") {
+      return "auto";
+    }
+    const n = parseInt(fb, 10);
+    if (Number.isFinite(n)) {
+      const c = Math.max(
+        SEEDANCE_DURATION_MIN,
+        Math.min(SEEDANCE_DURATION_MAX, n + extra)
+      );
+      return String(c);
+    }
+    return "auto";
+  }
+  const rounded = Math.max(1, Math.round(sec)) + extra;
+  const clamped = Math.max(
+    SEEDANCE_DURATION_MIN,
+    Math.min(SEEDANCE_DURATION_MAX, rounded)
+  );
+  return String(clamped);
+}
+
+function parseDeleteAllTextsFlag(body) {
+  const v = body && body.deleteAllTexts;
+  if (v === undefined || v === null || v === "" || v === false || v === 0) {
+    return false;
+  }
+  if (v === true || v === 1) {
+    return true;
+  }
+  const s = String(v).trim().toLowerCase();
+  if (s === "0" || s === "false" || s === "off" || s === "no") {
+    return false;
+  }
+  if (s === "1" || s === "true" || s === "on" || s === "yes") {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * When true (default), the whole source may inform a ~15s output. When false, only the first REMIX_SOURCE_FIRST_SECONDS of the timeline feed the plan.
+ */
+function parseUseFullOriginalLengthFlag(body) {
+  const v = body && body.useFullOriginalLength;
+  if (v === undefined || v === null || v === "") {
+    return true;
+  }
+  if (v === false || v === 0) {
+    return false;
+  }
+  if (v === true || v === 1) {
+    return true;
+  }
+  const s = String(v).trim().toLowerCase();
+  if (s === "0" || s === "false" || s === "off" || s === "no") {
+    return false;
+  }
+  if (s === "1" || s === "true" || s === "on" || s === "yes") {
+    return true;
+  }
+  return true;
+}
+
+function buildSeedancePrompt(breakdownText, opts) {
+  const deleteAllTexts = Boolean(opts && opts.deleteAllTexts);
+  const useFullOriginalLength = opts && opts.useFullOriginalLength === false ? false : true;
   const intro =
     "Generate one continuous vertical (9:16) cinematic video that follows this segment-by-segment beat plan. " +
     "Include implied dialogue, voice-over, and on-screen text as described. Match pacing and visual beats.\n\n";
   const body = stripModelNoise(breakdownText);
-  const maxBody = Math.max(500, SEEDANCE_PROMPT_MAX - intro.length);
+  const scopeNote = useFullOriginalLength
+    ? "\n\nRUNTIME / SCOPE — FULL SOURCE: Output length is capped at about fifteen seconds. The beat plan may describe a longer source; compress the entire narrative arc, key beats, and emotional through-line of that source into one coherent short clip. This is a creative condensation, not a literal shot-for-shot excerpt of a longer timeline."
+    : "\n\nRUNTIME / SCOPE — OPENING WINDOW ONLY: The beat plan reflects only the first " +
+      REMIX_SOURCE_FIRST_SECONDS +
+      " seconds of the original video’s timeline. Stay faithful to that opening; do not invent or import events, settings, or payoffs that would occur only later in a longer cut.";
+  const suffixBlock = deleteAllTexts
+    ? "\n\nMANDATORY — NO READABLE TEXT IN THE VIDEO IMAGE: Do not render any letters, numbers as graphics, subtitles, lower-thirds, title cards, banners, CTAs with text, buttons with labels, app UI with readable strings, logos with legible words, watermarks with text, or any typography in frame. Keep the same story beats, pacing, and actions from the plan; convey hooks and calls-to-action only through visuals and spoken audio. If the plan mentions on-screen copy, replace it with purely visual storytelling (no glyphs)."
+    : "";
+  const room = Math.max(
+    500,
+    SEEDANCE_PROMPT_MAX - intro.length - suffixBlock.length - scopeNote.length
+  );
   const trimmed =
-    body.length > maxBody ? body.slice(0, maxBody) + "\n\n[plan truncated]" : body;
-  return intro + trimmed;
+    body.length > room ? body.slice(0, room) + "\n\n[plan truncated]" : body;
+  return intro + trimmed + scopeNote + suffixBlock;
 }
 
 function seedancePromptFilePath(projectId) {
@@ -299,17 +549,21 @@ async function downloadUrlToFile(url, destPath) {
   await fs.promises.writeFile(destPath, buf);
 }
 
-async function runSeedanceAndSave(projectId, breakdownText) {
+async function runSeedanceAndSave(projectId, breakdownText, seedanceOpts) {
   if (!configureFal()) {
     throw new Error("FAL_KEY is not set");
   }
-  const prompt = buildSeedancePrompt(breakdownText);
+  const so = seedanceOpts || {};
+  const prompt = buildSeedancePrompt(breakdownText, so);
   saveSeedancePromptFile(projectId, prompt);
+  const durationEnum = breakdownToSeedanceDurationEnum(breakdownText, {
+    extraSeconds: so.durationExtraSeconds || 0
+  });
   const result = await fal.subscribe(SEEDANCE_MODEL, {
     input: {
       prompt: prompt,
       resolution: "720p",
-      duration: "15",
+      duration: durationEnum,
       aspect_ratio: "9:16",
       generate_audio: true
     },
@@ -361,6 +615,17 @@ async function processRemixJob(projectId) {
   );
   const mimeType = cur.mimeType || "video/mp4";
   const remixNotes = String(cur.remixNotes || "");
+  const notesTrim = remixNotes.trim();
+  const useFullOriginalLength = cur.useFullOriginalLength !== false;
+  const voiceBonus =
+    notesTrim && remixNotesSuggestExtendedVoiceover(notesTrim)
+      ? readVoiceoverBonusSeconds()
+      : 0;
+  const seedanceOpts = {
+    deleteAllTexts: Boolean(cur.deleteAllTexts),
+    durationExtraSeconds: voiceBonus,
+    useFullOriginalLength: useFullOriginalLength
+  };
 
   try {
     const ctx = loadContext(dir);
@@ -368,11 +633,23 @@ async function processRemixJob(projectId) {
     if (!Array.isArray(ctx.runs)) ctx.runs = [];
 
     const memoryBlock = buildMemoryBlock(ctx);
-    const breakdownFromVideo = await runGeminiBreakdown({
+    const breakdownGeminiRaw = await runGeminiBreakdown({
       videoPath: finalVideoPath,
       mimeType: mimeType,
-      memoryBlock: memoryBlock
+      memoryBlock: memoryBlock,
+      analyzeFirstWallSecondsOnly: !useFullOriginalLength
     });
+
+    let breakdownFromVideo = breakdownGeminiRaw;
+    if (!useFullOriginalLength) {
+      breakdownFromVideo = truncateBreakdownToFirstWallSeconds(
+        breakdownGeminiRaw,
+        REMIX_SOURCE_FIRST_SECONDS
+      );
+    }
+
+    const breakdownGeminiRawPath = path.join(dir, "breakdown-gemini-raw.txt");
+    fs.writeFileSync(breakdownGeminiRawPath, breakdownGeminiRaw + "\n", "utf8");
 
     const breakdownFromVideoPath = path.join(dir, "breakdown-from-video.txt");
     fs.writeFileSync(
@@ -381,12 +658,16 @@ async function processRemixJob(projectId) {
       "utf8"
     );
 
-    const notesTrim = remixNotes.trim();
     let breakdownForSeedance = breakdownFromVideo;
     if (notesTrim) {
       breakdownForSeedance = await runGeminiApplyRemixNotes({
         breakdownFromVideo: breakdownFromVideo,
-        remixNotes: notesTrim
+        remixNotes: notesTrim,
+        scopeEditorNote: !useFullOriginalLength
+          ? "EDITOR CONSTRAINT: The analysis above is limited to the first " +
+            REMIX_SOURCE_FIRST_SECONDS +
+            " seconds of the source timeline only. When rewriting for the user’s request, do not introduce beats, reveals, or locations that would occur only after that window."
+          : ""
       });
     }
 
@@ -400,7 +681,9 @@ async function processRemixJob(projectId) {
       remixMergeModel: notesTrim ? GEMINI_REMIX_MODEL : null,
       breakdownFile: "breakdown.txt",
       breakdownFromVideoFile: "breakdown-from-video.txt",
+      breakdownGeminiRawFile: "breakdown-gemini-raw.txt",
       remixMergeApplied: Boolean(notesTrim),
+      useFullOriginalLength: useFullOriginalLength,
       breakdownSnippet: breakdownForSeedance.slice(0, 800)
     });
     saveContext(dir, ctx);
@@ -421,7 +704,11 @@ async function processRemixJob(projectId) {
 
     if (configureFal()) {
       try {
-        await runSeedanceAndSave(projectId, breakdownForSeedance);
+        await runSeedanceAndSave(
+          projectId,
+          breakdownForSeedance,
+          seedanceOpts
+        );
         upsertRemixProject({
           id: projectId,
           status: "completed",
@@ -441,7 +728,10 @@ async function processRemixJob(projectId) {
         });
       }
     } else {
-      const seedancePrompt = buildSeedancePrompt(breakdownForSeedance);
+      const seedancePrompt = buildSeedancePrompt(
+        breakdownForSeedance,
+        seedanceOpts
+      );
       saveSeedancePromptFile(projectId, seedancePrompt);
       upsertRemixProject({
         id: projectId,
@@ -527,8 +817,19 @@ async function runGeminiBreakdown(opts) {
       "\n\n"
     : "";
 
+  const scopeFirst15 =
+    opts.analyzeFirstWallSecondsOnly === true
+      ? "IMPORTANT — TIME SCOPE: Describe ONLY wall-clock playback from 0:00 through 0:" +
+        String(REMIX_SOURCE_FIRST_SECONDS).padStart(2, "0") +
+        " (the first " +
+        REMIX_SOURCE_FIRST_SECONDS +
+        " seconds). Every segment’s time range must fall inside 0:00–0:" +
+        String(REMIX_SOURCE_FIRST_SECONDS).padStart(2, "0") +
+        ". Do not summarize, preview, tease, or reference anything that happens after that moment in the file.\n\n"
+      : "";
+
   const userText =
-    memory + "Analyze the attached video and write the full breakdown.";
+    memory + scopeFirst15 + "Analyze the attached video and write the full breakdown.";
 
   const result = await model.generateContent({
     contents: [
@@ -589,9 +890,15 @@ async function runGeminiApplyRemixNotes(opts) {
     systemInstruction: systemInstruction
   });
 
+  const scopeNote =
+    opts.scopeEditorNote && String(opts.scopeEditorNote).trim()
+      ? "\n\n" + String(opts.scopeEditorNote).trim()
+      : "";
+
   const userText =
     "VIDEO ANALYSIS (source breakdown — keep its backbone unless the user asks to change structure):\n\n" +
     opts.breakdownFromVideo +
+    scopeNote +
     "\n\n---\n\nWHAT SHOULD WE CHANGE? (user request):\n\n" +
     opts.remixNotes +
     "\n\n---\n\nRewrite the full breakdown accordingly.";
@@ -747,6 +1054,8 @@ app.post("/api/analyze", upload.single("video"), async function (req, res) {
     const videoId = safeVideoId(req.body?.videoId);
     let remixNotes = String(req.body?.remixNotes || "").trim();
     remixNotes = remixNotes.replace(/\u0000/g, "").slice(0, MAX_NOTES);
+    const deleteAllTexts = parseDeleteAllTextsFlag(req.body);
+    const useFullOriginalLength = parseUseFullOriginalLengthFlag(req.body);
 
     if (!videoId) {
       res.status(400).json({ error: "Invalid or missing videoId" });
@@ -793,6 +1102,8 @@ app.post("/api/analyze", upload.single("video"), async function (req, res) {
       sourceDiskExt: safeExt,
       mimeType: req.file.mimetype,
       remixNotes: remixNotes,
+      deleteAllTexts: deleteAllTexts,
+      useFullOriginalLength: useFullOriginalLength,
       videoFile: null,
       falError: null
     };

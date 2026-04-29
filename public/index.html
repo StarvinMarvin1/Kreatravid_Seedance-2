@@ -290,19 +290,6 @@
       opacity: 1;
     }
 
-    .nav-dropdown {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      color: var(--text-muted);
-      font-weight: 500;
-      margin-bottom: 8px;
-      border: 1px solid var(--border);
-      font-size: 13px;
-    }
-
     .sidebar-footer {
       border-top: 1px solid var(--border);
       padding-top: 16px;
@@ -1055,7 +1042,7 @@
     .remix-panel {
       position: relative;
       z-index: 1;
-      width: min(440px, 100%);
+      width: min(560px, 100%);
       background: #fff;
       border-radius: 14px;
       border: 1px solid var(--border);
@@ -1113,6 +1100,377 @@
 
     .remix-textarea::placeholder {
       color: #a3a3a3;
+    }
+
+    .remix-checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 0 0 14px;
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .remix-checkbox-row input {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .remix-checkbox-row label {
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .remix-two-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+      margin: 0 0 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 520px) {
+      .remix-two-columns {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .remix-checkbox-row--cell {
+      margin: 0 !important;
+    }
+
+    .remix-checkbox-row--full-length {
+      align-items: center;
+    }
+
+    .remix-checkbox-row--full-length .remix-checkbox-label-cluster {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .remix-checkbox-label-cluster {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .remix-label-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+      max-width: 100%;
+    }
+
+    .remix-label-line label {
+      margin: 0;
+      line-height: 1.35;
+    }
+
+    .remix-help-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      padding: 0;
+      border: 1px solid #d1d5db;
+      border-radius: 50%;
+      background: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      font-family: inherit;
+      line-height: 1;
+      color: #6b7280;
+      cursor: help;
+      transform: translateY(0.5px);
+    }
+
+    .remix-help-btn:hover {
+      border-color: #9ca3af;
+      color: #111827;
+      background: #f9fafb;
+    }
+
+    .remix-variations {
+      max-height: min(48vh, 380px);
+      overflow-y: auto;
+      margin-bottom: 4px;
+      padding-right: 2px;
+    }
+
+    .remix-variation + .remix-variation {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .remix-variation-footer {
+      display: flex;
+      justify-content: flex-end;
+      margin: -6px 0 4px;
+    }
+
+    .remix-variation-remove {
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: inherit;
+      color: #6b7280;
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .remix-variation-remove:hover {
+      color: #b91c1c;
+      background: #fef2f2;
+    }
+
+    .remix-variation-remove[hidden] {
+      display: none !important;
+    }
+
+    .remix-add-variation {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      margin: 0 0 12px;
+      padding: 10px 14px;
+      border: 1px dashed #d1d5db;
+      border-radius: 10px;
+      background: #fafafa;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      color: #374151;
+      cursor: pointer;
+    }
+
+    .remix-add-variation:hover {
+      border-color: #9ca3af;
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    .remix-add-variation svg {
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    .remix-catalog-details {
+      margin: 0 0 10px;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      background: #fafafa;
+      text-align: left;
+      overflow: hidden;
+    }
+
+    .remix-catalog-details[open] {
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+
+    .remix-catalog-summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      user-select: none;
+    }
+
+    .remix-catalog-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .remix-catalog-summary-text::after {
+      content: " ▾";
+      font-weight: 500;
+      color: #9ca3af;
+      font-size: 11px;
+    }
+
+    .remix-catalog-details[open] .remix-catalog-summary-text::after {
+      content: " ▴";
+    }
+
+    .remix-catalog-root {
+      margin: 0;
+      padding: 10px 12px 12px;
+      border: none;
+      border-top: 1px solid #e5e7eb;
+      border-radius: 0;
+      background: #fafafa;
+      text-align: left;
+    }
+
+    .remix-catalog-root--err {
+      border-top-color: #fecaca;
+      background: #fef2f2;
+      font-size: 12px;
+      color: #991b1b;
+    }
+
+    .remix-catalog-intro {
+      margin: 0 0 8px;
+      font-size: 11px;
+      line-height: 1.45;
+      color: #6b7280;
+      max-width: 48em;
+    }
+
+    .remix-catalog-main-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .remix-catalog-main-tab {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      color: #374151;
+      cursor: pointer;
+    }
+
+    .remix-catalog-main-tab:hover {
+      border-color: #9ca3af;
+      background: #f9fafb;
+    }
+
+    .remix-catalog-main-tab.is-active {
+      border-color: #18181b;
+      background: #18181b;
+      color: #fff;
+    }
+
+    .remix-catalog-body {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+      min-height: 140px;
+      max-height: 260px;
+    }
+
+    .remix-catalog-cats {
+      width: 38%;
+      min-width: 120px;
+      overflow-y: auto;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      background: #fff;
+      padding: 4px 0;
+    }
+
+    .remix-catalog-cat {
+      display: block;
+      width: 100%;
+      padding: 6px 10px;
+      border: none;
+      background: transparent;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: inherit;
+      color: #374151;
+      text-align: left;
+      cursor: pointer;
+      line-height: 1.3;
+    }
+
+    .remix-catalog-cat:hover {
+      background: #f3f4f6;
+    }
+
+    .remix-catalog-cat.is-active {
+      background: #eef2ff;
+      color: #1e1b4b;
+    }
+
+    .remix-catalog-detail {
+      flex: 1;
+      overflow-y: auto;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      background: #fff;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    .remix-catalog-detail-empty {
+      margin: 0;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    .remix-catalog-random-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #f3f4f6;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .remix-catalog-random-row input {
+      margin-top: 2px;
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .remix-catalog-random-hint {
+      display: block;
+      font-size: 10px;
+      font-weight: 400;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    .remix-catalog-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 3px 0;
+      font-size: 11px;
+      line-height: 1.35;
+      color: #374151;
+    }
+
+    .remix-catalog-item input {
+      margin-top: 2px;
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .remix-catalog-item label {
+      cursor: pointer;
     }
 
     .remix-actions {
@@ -1405,10 +1763,6 @@
         Kreatra
       </div>
       <nav class="nav-section">
-        <div class="nav-dropdown">
-          <span>Application</span>
-          <span>▾</span>
-        </div>
         <div
           class="nav-item nav-item--clickable active"
           id="nav-inspire"
@@ -1418,18 +1772,6 @@
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 4.5v9L12 21l-9-4.5v-9L12 3z"/><path d="M12 12l9-4.5M12 12v9M12 12L3 7.5"/></svg>
           Inspire
-        </div>
-        <div class="nav-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-          Brands
-        </div>
-        <div class="nav-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          Collections
-        </div>
-        <div class="nav-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-          Ad Explorer
         </div>
         <div class="nav-item nav-item--clickable" id="nav-remixes" role="button" tabindex="0">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 0 5.7 2.85 2.83 0 0 1 0-5.7zM13 21V7M5 10.85V21M5 10.85a2.85 2.83 0 0 1 5.23 1.52 2.85 2.83 0 0 1 5.23-1.52"/></svg>
@@ -1657,13 +1999,13 @@
         add notes, be specific: pacing, cuts, captions, color grade, music or voice-over, on-screen text, reframing,
         tone, or reference style.
       </p>
-      <label class="remix-label" for="remix-notes">What should we change? <span class="remix-optional">(optional)</span></label>
-      <textarea
-        id="remix-notes"
-        class="remix-textarea"
-        placeholder="Example: Speed up the hook in the first 4 seconds, add bold burned-in subtitles, slightly warmer grade, end with a clear CTA card."
-        autocomplete="off"
-      ></textarea>
+      <div id="remix-variations" class="remix-variations" aria-label="Remix change sets"></div>
+      <button type="button" class="remix-add-variation" id="remix-add-variation" title="Add another version">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        Add another version
+      </button>
       <p class="remix-status" id="remix-status" aria-live="polite"></p>
       <div class="remix-actions">
         <button type="button" class="remix-submit" id="remix-submit">Submit</button>
@@ -1698,9 +2040,20 @@
       const remixBackdrop = document.getElementById("remix-backdrop");
       const remixPanel = document.getElementById("remix-panel");
       const remixClose = document.getElementById("remix-close");
-      const remixNotes = document.getElementById("remix-notes");
+      const remixVariationsRoot = document.getElementById("remix-variations");
+      const remixAddVariation = document.getElementById("remix-add-variation");
       const remixSubmit = document.getElementById("remix-submit");
       const remixStatus = document.getElementById("remix-status");
+
+      function getRemixCatalogRoots() {
+        if (!remixVariationsRoot) return [];
+        return [].slice.call(remixVariationsRoot.querySelectorAll(".remix-catalog-root"));
+      }
+
+      function getRemixCatalogRoot() {
+        var roots = getRemixCatalogRoots();
+        return roots[0] || null;
+      }
 
       const remixOutputLayer = document.getElementById("remix-output-layer");
       const remixOutputBackdrop = document.getElementById("remix-output-backdrop");
@@ -1714,6 +2067,521 @@
       const remixOutputFalWrap = document.getElementById("remix-output-fal-wrap");
       const remixOutputFal = document.getElementById("remix-output-fal");
       const remixOutputFalLabel = document.getElementById("remix-output-fal-label");
+
+      const REMIX_NOTES_PLACEHOLDER =
+        "Example: Speed up the hook in the first 4 seconds, add bold burned-in subtitles, slightly warmer grade, end with a clear CTA card.";
+
+      let remixVariationSeq = 0;
+
+      function syncRemixRemoveButtons() {
+        if (!remixVariationsRoot) return;
+        var rows = remixVariationsRoot.querySelectorAll(".remix-variation");
+        rows.forEach(function (row) {
+          var btn = row.querySelector(".remix-variation-remove");
+          if (btn) btn.hidden = rows.length <= 1;
+        });
+      }
+
+      var REMIX_FULL_LENGTH_HELP =
+        "About the ~15 second limit\n\n" +
+        "Seedance output is limited to roughly fifteen seconds of video.\n\n" +
+        "• When this option is ON: the model may watch the entire source file. " +
+        "You are asking it to distill the full story, structure, and emotional beats of that clip into one coherent short generation—not a literal second-by-second excerpt of only the opening.\n\n" +
+        "• When this option is OFF: only the first fifteen seconds of the source timeline are analyzed and carried into the final plan. Everything after that is ignored, so the prompt and the result reflect just that opening slice.";
+
+      var REMIX_DELETE_TEXTS_HELP =
+        'About "Delete all texts"\n\n' +
+        "When checked, the Seedance prompt gets an extra instruction: no captions, lower-thirds, title cards, buttons with text, or any readable letters in frame — same story and pacing, visuals only.\n\n" +
+        'With "Use full length of the original" in the pushed (on) position as well, there is a greater chance of achieving a good result: the model can see the whole source and plan coherent visual replacements instead of guessing from a short slice only.';
+
+      function createRemixVariationRow(notes, deleteAllChecked, useFullOriginalChecked) {
+        remixVariationSeq += 1;
+        var taId = "remix-notes-" + remixVariationSeq;
+        var cbId = "remix-del-" + remixVariationSeq;
+        var fullId = "remix-full-" + remixVariationSeq;
+        var catalogSuffix = String(remixVariationSeq);
+        var wrap = document.createElement("div");
+        wrap.className = "remix-variation";
+        var catalogHtml =
+          '<details class="remix-catalog-details">' +
+          '<summary class="remix-catalog-summary"><span class="remix-catalog-summary-text">What should we change?</span></summary>' +
+          '<div class="remix-catalog-root" data-catalog-suffix="' +
+          escapeRemixHtml(catalogSuffix) +
+          '"></div>' +
+          "</details>";
+        wrap.innerHTML =
+          '<label class="remix-label" for="' +
+          taId +
+          '">What should we change? <span class="remix-optional">(optional)</span></label>' +
+          '<textarea id="' +
+          taId +
+          '" class="remix-textarea remix-notes-field" autocomplete="off"></textarea>' +
+          catalogHtml +
+          '<div class="remix-two-columns">' +
+          '<div class="remix-checkbox-row remix-checkbox-row--cell">' +
+          '<input type="checkbox" class="remix-delete-field" id="' +
+          cbId +
+          '" />' +
+          '<div class="remix-checkbox-label-cluster">' +
+          '<div class="remix-label-line">' +
+          '<label for="' +
+          cbId +
+          '">Delete all texts</label>' +
+          '<button type="button" class="remix-help-btn remix-delete-texts-help" aria-label="About delete all texts">?</button>' +
+          "</div>" +
+          "</div>" +
+          "</div>" +
+          '<div class="remix-checkbox-row remix-checkbox-row--cell remix-checkbox-row--full-length">' +
+          '<input type="checkbox" class="remix-full-original-field" id="' +
+          fullId +
+          '" checked />' +
+          '<div class="remix-checkbox-label-cluster">' +
+          '<div class="remix-label-line">' +
+          '<label for="' +
+          fullId +
+          '">Use full length of the original</label>' +
+          '<button type="button" class="remix-help-btn" aria-label="About the fifteen-second scope">?</button>' +
+          "</div>" +
+          "</div>" +
+          "</div>" +
+          "</div>" +
+          '<div class="remix-variation-footer">' +
+          '<button type="button" class="remix-variation-remove" hidden>Remove</button>' +
+          "</div>";
+        var ta = wrap.querySelector(".remix-notes-field");
+        var cb = wrap.querySelector(".remix-delete-field");
+        var fullCb = wrap.querySelector(".remix-full-original-field");
+        if (ta) {
+          ta.setAttribute("placeholder", REMIX_NOTES_PLACEHOLDER);
+          ta.value = typeof notes === "string" ? notes : "";
+        }
+        if (cb) {
+          cb.checked = deleteAllChecked !== false;
+        }
+        if (fullCb) {
+          fullCb.checked = useFullOriginalChecked !== false;
+        }
+        var deleteHelpBtn = wrap.querySelector(".remix-delete-texts-help");
+        if (deleteHelpBtn) {
+          deleteHelpBtn.setAttribute("title", REMIX_DELETE_TEXTS_HELP);
+          deleteHelpBtn.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+          });
+        }
+        var helpBtn = wrap.querySelector(".remix-checkbox-row--full-length .remix-help-btn");
+        if (helpBtn) {
+          helpBtn.setAttribute("title", REMIX_FULL_LENGTH_HELP);
+          helpBtn.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+          });
+        }
+        var removeBtn = wrap.querySelector(".remix-variation-remove");
+        if (removeBtn) {
+          removeBtn.addEventListener("click", function () {
+            if (!remixVariationsRoot) return;
+            if (remixVariationsRoot.querySelectorAll(".remix-variation").length <= 1) return;
+            wrap.remove();
+            syncRemixRemoveButtons();
+          });
+        }
+        return wrap;
+      }
+
+      function resetRemixVariations() {
+        if (!remixVariationsRoot) return;
+        remixVariationsRoot.innerHTML = "";
+        remixVariationsRoot.appendChild(createRemixVariationRow("", true, true));
+        syncRemixRemoveButtons();
+      }
+
+      function appendRemixVariationFromLast() {
+        if (!remixVariationsRoot) return;
+        var rows = remixVariationsRoot.querySelectorAll(".remix-variation");
+        var last = rows[rows.length - 1];
+        var notes = "";
+        var del = true;
+        var full = true;
+        if (last) {
+          var ta0 = last.querySelector(".remix-notes-field");
+          var cb0 = last.querySelector(".remix-delete-field");
+          var f0 = last.querySelector(".remix-full-original-field");
+          if (ta0) notes = ta0.value;
+          if (cb0) del = cb0.checked;
+          if (f0) full = f0.checked;
+        }
+        remixVariationsRoot.appendChild(createRemixVariationRow(notes, del, full));
+        syncRemixRemoveButtons();
+        if (remixCatalogData) {
+          mountRemixCatalogShell();
+          ensureRemixCatalogBoundForRoots();
+          syncRemixCatalogToNotes();
+        }
+        var lastTa =
+          remixVariationsRoot.lastElementChild &&
+          remixVariationsRoot.lastElementChild.querySelector(".remix-notes-field");
+        if (lastTa) lastTa.focus();
+      }
+
+      function collectRemixVariations() {
+        if (!remixVariationsRoot) return [];
+        var out = [];
+        remixVariationsRoot.querySelectorAll(".remix-variation").forEach(function (row) {
+          var ta = row.querySelector(".remix-notes-field");
+          var cb = row.querySelector(".remix-delete-field");
+          var full = row.querySelector(".remix-full-original-field");
+          if (!ta || !cb) return;
+          out.push({
+            notes: ta.value.trim(),
+            deleteAllTexts: cb.checked,
+            useFullOriginalLength: full ? full.checked : true
+          });
+        });
+        return out;
+      }
+
+      if (remixAddVariation) {
+        remixAddVariation.addEventListener("click", appendRemixVariationFromLast);
+      }
+
+      const REMIX_CATALOG_MARKER = "\n\n--- From remix catalog ---\n";
+      var remixCatalogData = null;
+      var remixCatalogFetchPromise = null;
+      var remixCatalogTargetTa = null;
+      var remixCatalogUi = {
+        domain: "environment",
+        categoryId: null,
+        subs: {}
+      };
+
+      function remixCatalogSubKey(domain, catId) {
+        return domain + ":" + catId;
+      }
+
+      function remixCatalogGetPick(domain, catId) {
+        var k = remixCatalogSubKey(domain, catId);
+        if (!remixCatalogUi.subs[k]) {
+          remixCatalogUi.subs[k] = { random: false, items: {} };
+        }
+        return remixCatalogUi.subs[k];
+      }
+
+      function getRemixCatalogNotesTargetTa() {
+        if (remixCatalogTargetTa && remixCatalogTargetTa.isConnected) {
+          return remixCatalogTargetTa;
+        }
+        return remixVariationsRoot
+          ? remixVariationsRoot.querySelector(".remix-notes-field")
+          : null;
+      }
+
+      function escapeRemixHtml(s) {
+        return String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function applyRemixCatalogMarkerBlock(ta, block) {
+        if (!ta) return;
+        var marker = REMIX_CATALOG_MARKER;
+        var v = ta.value;
+        var idx = v.indexOf(marker);
+        var base = idx === -1 ? v.replace(/\s+$/, "") : v.slice(0, idx).replace(/\s+$/, "");
+        ta.value = base + (block ? marker + block : "");
+      }
+
+      function buildRemixCatalogNotesBlock() {
+        if (!remixCatalogData) return "";
+        var lines = [];
+        function walkDomain(domain) {
+          var groups = remixCatalogData[domain];
+          if (!groups) return;
+          var prefix = domain === "environment" ? "ENVIRONMENT" : "CHARACTER";
+          groups.forEach(function (cat) {
+            var pick = remixCatalogUi.subs[remixCatalogSubKey(domain, cat.id)];
+            if (!pick) return;
+            var hasR = !!pick.random;
+            var selNames = Object.keys(pick.items).filter(function (n) {
+              return pick.items[n];
+            });
+            if (hasR) {
+              var pool = selNames.length > 0 ? selNames.slice() : cat.items.slice();
+              if (!pool.length) return;
+              lines.push(
+                prefix +
+                  " › " +
+                  cat.label +
+                  " — RANDOM: apply exactly ONE option chosen at random from this pool (not every option at once): " +
+                  pool.join("; ") +
+                  "."
+              );
+            } else if (selNames.length) {
+              lines.push(
+                prefix +
+                  " › " +
+                  cat.label +
+                  " — apply all of the following together: " +
+                  selNames.join("; ") +
+                  "."
+              );
+            }
+          });
+        }
+        walkDomain("environment");
+        walkDomain("character");
+        return lines.join("\n");
+      }
+
+      function syncRemixCatalogToNotes() {
+        applyRemixCatalogMarkerBlock(
+          getRemixCatalogNotesTargetTa(),
+          buildRemixCatalogNotesBlock()
+        );
+      }
+
+      function renderRemixCatalogCats() {
+        var roots = getRemixCatalogRoots();
+        if (!roots.length || !remixCatalogData) return;
+        var groups = remixCatalogData[remixCatalogUi.domain] || [];
+        if (!remixCatalogUi.categoryId && groups[0]) {
+          remixCatalogUi.categoryId = groups[0].id;
+        }
+        var html = groups
+          .map(function (g) {
+            var active = g.id === remixCatalogUi.categoryId ? " is-active" : "";
+            return (
+              '<button type="button" class="remix-catalog-cat' +
+              active +
+              '" data-remix-role="cat" data-cat-id="' +
+              escapeRemixHtml(g.id) +
+              '">' +
+              escapeRemixHtml(g.label) +
+              "</button>"
+            );
+          })
+          .join("");
+        roots.forEach(function (remixCatalogRoot) {
+          var cats = remixCatalogRoot.querySelector(".remix-catalog-cats");
+          if (cats) cats.innerHTML = html;
+        });
+      }
+
+      function renderRemixCatalogDetail() {
+        var roots = getRemixCatalogRoots();
+        if (!roots.length || !remixCatalogData) return;
+        var domain = remixCatalogUi.domain;
+        var groups = remixCatalogData[domain] || [];
+        var cat = null;
+        for (var i = 0; i < groups.length; i++) {
+          if (groups[i].id === remixCatalogUi.categoryId) {
+            cat = groups[i];
+            break;
+          }
+        }
+        roots.forEach(function (remixCatalogRoot) {
+          var detail = remixCatalogRoot.querySelector(".remix-catalog-detail");
+          if (!detail) return;
+          var sfx = String(remixCatalogRoot.getAttribute("data-catalog-suffix") || "0");
+          if (!cat) {
+            detail.innerHTML =
+              '<p class="remix-catalog-detail-empty">Pick a subcategory on the left.</p>';
+            return;
+          }
+          var pick = remixCatalogGetPick(domain, cat.id);
+          var randId = "remix-cat-rand-" + sfx;
+          var h = "";
+          h +=
+            '<div class="remix-catalog-random-row"><input type="checkbox" id="' +
+            escapeRemixHtml(randId) +
+            '" data-remix-role="random" data-domain="' +
+            escapeRemixHtml(domain) +
+            '" data-cat-id="' +
+            escapeRemixHtml(cat.id) +
+            '"' +
+            (pick.random ? " checked" : "") +
+            ' /><label for="' +
+            escapeRemixHtml(randId) +
+            '">Random<span class="remix-catalog-random-hint">Alone: one random from the full list below. With specific lines checked: one random only from those checked lines.</span></label></div>';
+          cat.items.forEach(function (itemText, idx) {
+            var checked = !!pick.items[itemText];
+            var cid = "remix-item-" + domain + "-" + cat.id + "-" + idx + "-" + sfx;
+            h +=
+              '<div class="remix-catalog-item"><input type="checkbox" id="' +
+              escapeRemixHtml(cid) +
+              '" data-remix-role="item" data-domain="' +
+              escapeRemixHtml(domain) +
+              '" data-cat-id="' +
+              escapeRemixHtml(cat.id) +
+              '" data-item-idx="' +
+              idx +
+              '"' +
+              (checked ? " checked" : "") +
+              ' /><label for="' +
+              escapeRemixHtml(cid) +
+              '">' +
+              escapeRemixHtml(itemText) +
+              "</label></div>";
+          });
+          detail.innerHTML = h;
+        });
+      }
+
+      function mountRemixCatalogShell() {
+        var roots = getRemixCatalogRoots();
+        if (!roots.length || !remixCatalogData) return;
+        var shell =
+          '<p class="remix-catalog-intro">Or use the catalog instead of typing: choose <strong>Environment</strong> (scenes) or <strong>Character</strong>. Under each subcategory, tick <strong>Random</strong> and/or specific lines. Your choices are inserted into <strong>What should we change</strong> for whichever version last had the cursor in its notes field (otherwise the first version).</p>' +
+          '<div class="remix-catalog-main-tabs">' +
+          '<button type="button" class="remix-catalog-main-tab" data-remix-role="domain" data-domain="environment">Environment</button>' +
+          '<button type="button" class="remix-catalog-main-tab" data-remix-role="domain" data-domain="character">Character</button>' +
+          "</div>" +
+          '<div class="remix-catalog-body">' +
+          '<div class="remix-catalog-cats"></div>' +
+          '<div class="remix-catalog-detail"></div>' +
+          "</div>";
+        roots.forEach(function (remixCatalogRoot) {
+          remixCatalogRoot.classList.remove("remix-catalog-root--err");
+          remixCatalogRoot.innerHTML = shell;
+          remixCatalogRoot.querySelectorAll('[data-remix-role="domain"]').forEach(function (btn) {
+            btn.classList.toggle(
+              "is-active",
+              btn.getAttribute("data-domain") === remixCatalogUi.domain
+            );
+          });
+        });
+        renderRemixCatalogCats();
+        renderRemixCatalogDetail();
+      }
+
+      function ensureRemixCatalogBoundForRoots() {
+        getRemixCatalogRoots().forEach(function (root) {
+          if (!root || root.dataset.bound === "1") return;
+          root.dataset.bound = "1";
+          root.addEventListener("click", function (e) {
+            var el = e.target && e.target.closest ? e.target.closest("[data-remix-role]") : null;
+            if (!el || !root.contains(el)) return;
+            var role = el.getAttribute("data-remix-role");
+            if (role === "domain") {
+              remixCatalogUi.domain = el.getAttribute("data-domain");
+              remixCatalogUi.categoryId = null;
+              getRemixCatalogRoots().forEach(function (r) {
+                r.querySelectorAll('[data-remix-role="domain"]').forEach(function (b) {
+                  b.classList.toggle(
+                    "is-active",
+                    b.getAttribute("data-domain") === remixCatalogUi.domain
+                  );
+                });
+              });
+              renderRemixCatalogCats();
+              renderRemixCatalogDetail();
+              return;
+            }
+            if (role === "cat") {
+              remixCatalogUi.categoryId = el.getAttribute("data-cat-id");
+              renderRemixCatalogCats();
+              renderRemixCatalogDetail();
+            }
+          });
+          root.addEventListener("change", function (e) {
+            var el = e.target;
+            if (!el || el.type !== "checkbox") return;
+            var role = el.getAttribute("data-remix-role");
+            var domain = el.getAttribute("data-domain");
+            var catId = el.getAttribute("data-cat-id");
+            if (!domain || !catId || !remixCatalogData) return;
+            var pick = remixCatalogGetPick(domain, catId);
+            if (role === "random") {
+              pick.random = el.checked;
+            } else if (role === "item") {
+              var groups = remixCatalogData[domain] || [];
+              var cat = null;
+              for (var i = 0; i < groups.length; i++) {
+                if (groups[i].id === catId) {
+                  cat = groups[i];
+                  break;
+                }
+              }
+              if (!cat) return;
+              var idx = parseInt(el.getAttribute("data-item-idx"), 10);
+              var itemText = cat.items[idx];
+              if (itemText === undefined) return;
+              if (el.checked) pick.items[itemText] = true;
+              else delete pick.items[itemText];
+            } else {
+              return;
+            }
+            syncRemixCatalogToNotes();
+            renderRemixCatalogDetail();
+          });
+        });
+      }
+
+      function prepareRemixCatalogForOpen() {
+        remixCatalogUi = {
+          domain: "environment",
+          categoryId: null,
+          subs: {}
+        };
+        remixCatalogTargetTa = null;
+        ensureRemixCatalogBoundForRoots();
+        if (remixPanel && remixPanel.dataset.catalogFocusBound !== "1") {
+          remixPanel.dataset.catalogFocusBound = "1";
+          remixPanel.addEventListener("focusin", function (ev) {
+            if (
+              ev.target &&
+              ev.target.classList &&
+              ev.target.classList.contains("remix-notes-field")
+            ) {
+              remixCatalogTargetTa = ev.target;
+            }
+          });
+        }
+        var roots = getRemixCatalogRoots();
+        if (remixCatalogData && roots.length) {
+          roots.forEach(function (r) {
+            r.classList.remove("remix-catalog-root--err");
+          });
+          mountRemixCatalogShell();
+          ensureRemixCatalogBoundForRoots();
+          syncRemixCatalogToNotes();
+          return Promise.resolve();
+        }
+        if (!roots.length) return Promise.resolve();
+        roots.forEach(function (r) {
+          r.classList.remove("remix-catalog-root--err");
+          r.textContent = "Loading catalog…";
+        });
+        if (!remixCatalogFetchPromise) {
+          remixCatalogFetchPromise = fetch("/remix-catalog.json")
+            .then(function (r) {
+              if (!r.ok) throw new Error("bad");
+              return r.json();
+            })
+            .then(function (json) {
+              remixCatalogData = json;
+              return json;
+            });
+        }
+        return remixCatalogFetchPromise
+          .then(function (data) {
+            var rlist = getRemixCatalogRoots();
+            if (!data || !rlist.length) return;
+            mountRemixCatalogShell();
+            ensureRemixCatalogBoundForRoots();
+            syncRemixCatalogToNotes();
+          })
+          .catch(function () {
+            remixCatalogFetchPromise = null;
+            getRemixCatalogRoots().forEach(function (r) {
+              r.classList.add("remix-catalog-root--err");
+              r.textContent =
+                "Could not load remix catalog (remix-catalog.json). You can still type notes manually.";
+            });
+          });
+      }
 
       function closeRemixOutputModal() {
         if (!remixOutputLayer) return;
@@ -2260,15 +3128,24 @@
         remixLayer.setAttribute("aria-hidden", "true");
         remixStatus.textContent = "";
         remixStatus.classList.remove("remix-status--error");
+        if (remixPanel) {
+          remixPanel.querySelectorAll(".remix-catalog-details").forEach(function (catDet) {
+            catDet.removeAttribute("open");
+          });
+        }
       }
 
       function openRemixPopup() {
-        remixNotes.value = "";
+        resetRemixVariations();
         remixStatus.textContent = "";
         remixStatus.classList.remove("remix-status--error");
         remixLayer.hidden = false;
         remixLayer.setAttribute("aria-hidden", "false");
-        remixNotes.focus();
+        prepareRemixCatalogForOpen().then(function () {
+          var firstTa =
+            remixVariationsRoot && remixVariationsRoot.querySelector(".remix-notes-field");
+          if (firstTa) firstTa.focus();
+        });
       }
 
       function closePreview() {
@@ -2314,7 +3191,6 @@
         e.stopPropagation();
       });
       remixSubmit.addEventListener("click", function () {
-        const notes = remixNotes.value.trim();
         const item = items[previewIndex];
         if (!item) {
           remixStatus.textContent = "No video is selected.";
@@ -2322,11 +3198,52 @@
           return;
         }
 
+        const variations = collectRemixVariations();
+        if (!variations.length) {
+          remixStatus.textContent = "Add at least one remix version.";
+          remixStatus.classList.add("remix-status--error");
+          return;
+        }
+
         remixStatus.classList.remove("remix-status--error");
-        remixStatus.textContent = "Uploading video and creating project…";
         remixSubmit.disabled = true;
+        if (remixAddVariation) remixAddVariation.disabled = true;
         const prevLabel = remixSubmit.textContent;
         remixSubmit.textContent = "Sending…";
+
+        function postOne(blob, index) {
+          if (index >= variations.length) {
+            remixStatus.textContent = "";
+            closeRemixPopup();
+            setMainView("remixes");
+            return fetchRemixProjects().then(function () {
+              startRemixesPoll();
+            });
+          }
+          const row = variations[index];
+          if (variations.length > 1) {
+            remixStatus.textContent =
+              "Uploading and creating project " + (index + 1) + " of " + variations.length + "…";
+          } else {
+            remixStatus.textContent = "Uploading video and creating project…";
+          }
+          const fd = new FormData();
+          fd.append("video", blob, item.name || "video.mp4");
+          fd.append("videoId", item.id);
+          fd.append("remixNotes", row.notes);
+          fd.append("deleteAllTexts", row.deleteAllTexts ? "1" : "0");
+          fd.append("useFullOriginalLength", row.useFullOriginalLength ? "1" : "0");
+          return fetch("/api/analyze", { method: "POST", body: fd })
+            .then(function (res) {
+              return res.json().then(function (data) {
+                if (!res.ok) throw new Error(data.error || res.statusText);
+                return data;
+              });
+            })
+            .then(function () {
+              return postOne(blob, index + 1);
+            });
+        }
 
         fetch(item.url)
           .then(function (r) {
@@ -2334,25 +3251,7 @@
             return r.blob();
           })
           .then(function (blob) {
-            const fd = new FormData();
-            fd.append("video", blob, item.name || "video.mp4");
-            fd.append("videoId", item.id);
-            fd.append("remixNotes", notes);
-            return fetch("/api/analyze", { method: "POST", body: fd });
-          })
-          .then(function (res) {
-            return res.json().then(function (data) {
-              if (!res.ok) throw new Error(data.error || res.statusText);
-              return data;
-            });
-          })
-          .then(function (data) {
-            remixStatus.textContent = "";
-            closeRemixPopup();
-            setMainView("remixes");
-            fetchRemixProjects().then(function () {
-              startRemixesPoll();
-            });
+            return postOne(blob, 0);
           })
           .catch(function (err) {
             remixStatus.classList.add("remix-status--error");
@@ -2360,6 +3259,7 @@
           })
           .finally(function () {
             remixSubmit.disabled = false;
+            if (remixAddVariation) remixAddVariation.disabled = false;
             remixSubmit.textContent = prevLabel;
           });
       });
@@ -2387,8 +3287,8 @@
         const addBtn = document.createElement("button");
         addBtn.type = "button";
         addBtn.className = "card card-add";
-        addBtn.title = "Добавить видео";
-        addBtn.innerHTML = '<span class="plus" aria-hidden="true">+</span><span>Добавить видео</span>';
+        addBtn.title = "Add video";
+        addBtn.innerHTML = '<span class="plus" aria-hidden="true">+</span><span>Add video</span>';
         grid.appendChild(addBtn);
 
         items.forEach(function (item, index) {
@@ -2501,15 +3401,16 @@
           })
         )
           .then(function (saved) {
-            saved.forEach(function (b) {
+            for (var i = saved.length - 1; i >= 0; i--) {
+              const b = saved[i];
               const url = URL.createObjectURL(b.file);
-              items.push({
+              items.unshift({
                 id: b.id,
                 url: url,
                 name: b.file.name,
                 addedAt: b.addedAt
               });
-            });
+            }
             render();
           })
           .catch(function (err) {
@@ -2528,9 +3429,9 @@
         return idbGetAll()
           .then(function (rows) {
             rows.sort(function (a, b) {
-              const t = (a.addedAt || 0) - (b.addedAt || 0);
+              const t = (b.addedAt || 0) - (a.addedAt || 0);
               if (t !== 0) return t;
-              return String(a.id).localeCompare(String(b.id));
+              return String(b.id).localeCompare(String(a.id));
             });
             rows.forEach(function (row) {
               if (!row || !row.id || !row.blob) return;
