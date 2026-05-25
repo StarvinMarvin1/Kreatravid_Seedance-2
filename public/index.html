@@ -63,8 +63,284 @@
       opacity: 1;
     }
 
-    .main-remixes {
+    .main-remixes,
+    .main-seedance2 {
       padding-top: 24px;
+    }
+
+    .sd2-lead {
+      margin: 0 0 20px;
+      max-width: 720px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    .sd2-form {
+      max-width: 720px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px 22px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .sd2-field {
+      margin-bottom: 16px;
+    }
+
+    .sd2-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+
+    .sd2-field label .sd2-optional {
+      font-weight: 500;
+      color: #9ca3af;
+    }
+
+    .sd2-field input[type="text"],
+    .sd2-field input[type="number"],
+    .sd2-field select,
+    .sd2-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .sd2-textarea {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .sd2-textarea:focus,
+    .sd2-field input:focus,
+    .sd2-field select:focus {
+      outline: none;
+      border-color: #a3a3a3;
+      box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.06);
+    }
+
+    .sd2-hint {
+      margin: 6px 0 0;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    .sd2-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 560px) {
+      .sd2-row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sd2-checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .sd2-checkbox-row input {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .sd2-file-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sd2-file-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .sd2-file-btn:hover {
+      border-color: #d4d4d4;
+      background: #fafafa;
+    }
+
+    .sd2-file-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .sd2-file-list {
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .sd2-file-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .sd2-file-remove {
+      border: none;
+      background: none;
+      color: #b91c1c;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 0;
+    }
+
+    .sd2-actions {
+      margin-top: 8px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sd2-submit {
+      padding: 12px 22px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: #18181b;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .sd2-submit:hover {
+      background: #27272a;
+    }
+
+    .sd2-submit:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .sd2-status {
+      margin-top: 14px;
+      font-size: 14px;
+      color: var(--text-muted);
+      min-height: 1.2em;
+    }
+
+    .sd2-status--error {
+      color: #b91c1c;
+    }
+
+    .sd2-section-title {
+      margin: 20px 0 10px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #374151;
+      text-transform: uppercase;
+    }
+
+    .sd2-field--disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .sd2-duration-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .sd2-duration-row input[type="range"] {
+      flex: 1;
+      min-width: 0;
+      margin: 0;
+      accent-color: #18181b;
+    }
+
+    .sd2-duration-value {
+      min-width: 3.2em;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      text-align: right;
+    }
+
+    .sd2-duration-intelligent {
+      margin-top: 10px;
+    }
+
+    .sd2-thumb-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      min-height: 0;
+    }
+
+    .sd2-thumb {
+      position: relative;
+      width: 88px;
+      height: 88px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: linear-gradient(145deg, #ececec, #f5f5f5);
+      box-shadow: var(--shadow);
+    }
+
+    .sd2-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .sd2-thumb-remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border: none;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sd2-thumb-remove:hover {
+      background: rgba(185, 28, 28, 0.9);
     }
 
     .remixes-page-head {
@@ -152,6 +428,37 @@
       position: relative;
       aspect-ratio: 4 / 3;
       background: linear-gradient(145deg, #ececec, #f8f8f8);
+    }
+
+    .remix-card-delete {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 2;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: none;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.5);
+      color: #fff;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.15s, background 0.15s;
+    }
+
+    .remix-card:hover .remix-card-delete,
+    .remix-card-delete:focus-visible {
+      opacity: 1;
+    }
+
+    .remix-card-delete:hover {
+      background: #b91c1c;
     }
 
     .remix-card-thumb video,
@@ -1773,6 +2080,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 4.5v9L12 21l-9-4.5v-9L12 3z"/><path d="M12 12l9-4.5M12 12v9M12 12L3 7.5"/></svg>
           Inspire
         </div>
+        <div class="nav-item nav-item--clickable" id="nav-seedance2" role="button" tabindex="0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h16"/><circle cx="18" cy="12" r="2" fill="currentColor" stroke="none"/></svg>
+          Seedance-2
+        </div>
         <div class="nav-item nav-item--clickable" id="nav-remixes" role="button" tabindex="0">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 0 5.7 2.85 2.83 0 0 1 0-5.7zM13 21V7M5 10.85V21M5 10.85a2.85 2.83 0 0 1 5.23 1.52 2.85 2.83 0 0 1 5.23-1.52"/></svg>
           Remixes
@@ -1857,6 +2168,135 @@
       <div class="grid" id="grid"></div>
     </main>
 
+    <main class="main main-seedance2" id="view-seedance2" hidden>
+      <header class="main-header">
+        <h1 class="main-title">Seedance-2</h1>
+      </header>
+      <p class="sd2-lead">
+        Direct video generation via
+        <a href="https://replicate.com/bytedance/seedance-2.0" target="_blank" rel="noopener noreferrer">Replicate Seedance 2.0</a>.
+        Same inputs as the Replicate API — results appear in Remixes. Reference assets in the prompt as
+        [Image1], [Video1], [Audio1], etc.
+      </p>
+      <form class="sd2-form" id="sd2-form" enctype="multipart/form-data">
+        <div class="sd2-field">
+          <label for="sd2-prompt">prompt <span class="sd2-optional">(required)</span></label>
+          <textarea
+            class="sd2-textarea"
+            id="sd2-prompt"
+            name="prompt"
+            required
+            placeholder='Describe the scene. For dialogue use double quotes: She said: "Follow me."'
+          ></textarea>
+        </div>
+
+        <p class="sd2-section-title">Image to video</p>
+        <div class="sd2-field" id="sd2-image-field">
+          <label for="sd2-image">image <span class="sd2-optional">(optional, first frame)</span></label>
+          <div class="sd2-file-row">
+            <input type="file" id="sd2-image" name="image" accept="image/*" hidden />
+            <button type="button" class="sd2-file-btn" data-sd2-pick="sd2-image">Choose image</button>
+          </div>
+          <div class="sd2-thumb-grid" id="sd2-image-previews" aria-label="First frame preview"></div>
+          <p class="sd2-hint">Cannot be used together with reference_images.</p>
+        </div>
+        <div class="sd2-field" id="sd2-last-frame-field">
+          <label for="sd2-last-frame">last_frame_image <span class="sd2-optional">(optional)</span></label>
+          <div class="sd2-file-row">
+            <input type="file" id="sd2-last-frame" name="last_frame_image" accept="image/*" hidden />
+            <button type="button" class="sd2-file-btn" data-sd2-pick="sd2-last-frame">Choose image</button>
+          </div>
+          <div class="sd2-thumb-grid" id="sd2-last-frame-previews" aria-label="Last frame preview"></div>
+          <p class="sd2-hint">Only when image (first frame) is set.</p>
+        </div>
+
+        <p class="sd2-section-title">Multimodal references</p>
+        <div class="sd2-field" id="sd2-ref-images-field">
+          <label>reference_images <span class="sd2-optional">(optional, up to 9)</span></label>
+          <div class="sd2-file-row">
+            <input type="file" id="sd2-ref-images" name="reference_images" accept="image/*" multiple hidden />
+            <button type="button" class="sd2-file-btn" data-sd2-pick="sd2-ref-images">Add images</button>
+          </div>
+          <div class="sd2-thumb-grid" id="sd2-ref-images-previews" aria-label="Reference images preview"></div>
+        </div>
+        <div class="sd2-field">
+          <label>reference_videos <span class="sd2-optional">(optional, up to 3)</span></label>
+          <div class="sd2-file-row">
+            <input type="file" id="sd2-ref-videos" name="reference_videos" accept="video/*" multiple hidden />
+            <button type="button" class="sd2-file-btn" data-sd2-pick="sd2-ref-videos">Add videos</button>
+          </div>
+          <ul class="sd2-file-list" id="sd2-ref-videos-list"></ul>
+          <p class="sd2-hint">Total reference video duration max 15s.</p>
+        </div>
+        <div class="sd2-field">
+          <label>reference_audios <span class="sd2-optional">(optional, up to 3)</span></label>
+          <div class="sd2-file-row">
+            <input type="file" id="sd2-ref-audios" name="reference_audios" accept="audio/*" multiple hidden />
+            <button type="button" class="sd2-file-btn" data-sd2-pick="sd2-ref-audios">Add audio</button>
+          </div>
+          <ul class="sd2-file-list" id="sd2-ref-audios-list"></ul>
+          <p class="sd2-hint">Requires at least one reference image or video.</p>
+        </div>
+
+        <p class="sd2-section-title">Output settings</p>
+        <div class="sd2-row-2">
+          <div class="sd2-field">
+            <label for="sd2-duration-slider">duration <span class="sd2-optional">(optional)</span></label>
+            <div class="sd2-duration-row">
+              <input
+                type="range"
+                id="sd2-duration-slider"
+                min="4"
+                max="15"
+                step="1"
+                value="5"
+              />
+              <span class="sd2-duration-value" id="sd2-duration-value">5 s</span>
+            </div>
+            <input type="hidden" name="duration" id="sd2-duration-hidden" value="5" />
+            <div class="sd2-checkbox-row sd2-duration-intelligent">
+              <input type="checkbox" id="sd2-duration-intelligent" />
+              <label for="sd2-duration-intelligent">Intelligent duration (−1, model picks length)</label>
+            </div>
+          </div>
+          <div class="sd2-field">
+            <label for="sd2-resolution">resolution <span class="sd2-optional">(optional)</span></label>
+            <select id="sd2-resolution" name="resolution">
+              <option value="480p">480p</option>
+              <option value="720p">720p</option>
+              <option value="1080p" selected>1080p</option>
+            </select>
+          </div>
+        </div>
+        <div class="sd2-row-2">
+          <div class="sd2-field">
+            <label for="sd2-aspect">aspect_ratio <span class="sd2-optional">(optional)</span></label>
+            <select id="sd2-aspect" name="aspect_ratio">
+              <option value="adaptive">adaptive</option>
+              <option value="16:9">16:9</option>
+              <option value="4:3">4:3</option>
+              <option value="1:1">1:1</option>
+              <option value="3:4">3:4</option>
+              <option value="9:16" selected>9:16</option>
+              <option value="21:9">21:9</option>
+            </select>
+          </div>
+          <div class="sd2-field">
+            <label>generate_audio <span class="sd2-optional">(optional)</span></label>
+            <div class="sd2-checkbox-row">
+              <input type="checkbox" id="sd2-generate-audio" name="generate_audio" value="1" checked />
+              <label for="sd2-generate-audio">Generate synchronized audio with the video</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="sd2-actions">
+          <button type="submit" class="sd2-submit" id="sd2-submit">Generate</button>
+        </div>
+        <p class="sd2-status" id="sd2-status" aria-live="polite"></p>
+      </form>
+    </main>
+
     <main class="main main-remixes" id="view-remixes" hidden>
       <div class="remixes-page-head">
         <h1 class="main-title">Remixes</h1>
@@ -1878,6 +2318,7 @@
             <option value="processing">In progress</option>
             <option value="failed">Failed</option>
             <option value="fal_skipped">Fal skipped</option>
+            <option value="replicate_skipped">Replicate skipped</option>
           </select>
         </div>
         <button type="button" class="remixes-refresh" id="remixes-refresh" title="Refresh" aria-label="Refresh">
@@ -2602,17 +3043,25 @@
         remixOutputPromptNote.textContent = "";
 
         const falText =
-          p.falError && (p.status === "failed" || p.status === "fal_skipped")
+          p.falError &&
+          (p.status === "failed" ||
+            p.status === "fal_skipped" ||
+            p.status === "replicate_skipped")
             ? String(p.falError)
             : "";
         if (falText && remixOutputFalWrap && remixOutputFal) {
           remixOutputFalWrap.removeAttribute("hidden");
           remixOutputFal.textContent = falText;
           if (remixOutputFalLabel) {
-            remixOutputFalLabel.textContent =
-              p.status === "fal_skipped"
-                ? "fal.ai / Seedance not run"
-                : "fal.ai / Seedance error";
+            if (p.status === "replicate_skipped") {
+              remixOutputFalLabel.textContent = "Replicate / Seedance-2 not run";
+            } else if (p.status === "fal_skipped") {
+              remixOutputFalLabel.textContent = "fal.ai / Seedance not run";
+            } else if (p.projectType === "seedance2") {
+              remixOutputFalLabel.textContent = "Replicate / Seedance-2 error";
+            } else {
+              remixOutputFalLabel.textContent = "fal.ai / Seedance error";
+            }
           }
         } else if (remixOutputFalWrap && remixOutputFal) {
           remixOutputFalWrap.setAttribute("hidden", "");
@@ -2670,8 +3119,10 @@
       });
 
       const viewInspire = document.getElementById("view-inspire");
+      const viewSeedance2 = document.getElementById("view-seedance2");
       const viewRemixes = document.getElementById("view-remixes");
       const navInspire = document.getElementById("nav-inspire");
+      const navSeedance2 = document.getElementById("nav-seedance2");
       const navRemixes = document.getElementById("nav-remixes");
       const remixesGrid = document.getElementById("remixes-grid");
 
@@ -2680,15 +3131,22 @@
 
       function setMainView(name) {
         const onInspire = name === "inspire";
+        const onSeedance2 = name === "seedance2";
+        const onRemixes = name === "remixes";
         viewInspire.hidden = !onInspire;
-        viewRemixes.hidden = onInspire;
+        if (viewSeedance2) viewSeedance2.hidden = !onSeedance2;
+        viewRemixes.hidden = !onRemixes;
         navInspire.classList.toggle("active", onInspire);
-        navRemixes.classList.toggle("active", !onInspire);
+        if (navSeedance2) navSeedance2.classList.toggle("active", onSeedance2);
+        navRemixes.classList.toggle("active", onRemixes);
         navInspire.setAttribute("aria-current", onInspire ? "page" : "false");
-        navRemixes.setAttribute("aria-current", !onInspire ? "page" : "false");
-        if (onInspire) {
+        if (navSeedance2) {
+          navSeedance2.setAttribute("aria-current", onSeedance2 ? "page" : "false");
+        }
+        navRemixes.setAttribute("aria-current", onRemixes ? "page" : "false");
+        if (onInspire || onSeedance2) {
           stopRemixesPoll();
-        } else {
+        } else if (onRemixes) {
           const busy = remixProjectsCache.some(function (p) {
             return p.status === "processing";
           });
@@ -2803,7 +3261,7 @@
         remixesGrid.innerHTML = "";
         if (!list.length) {
           remixesGrid.innerHTML =
-            '<div class="remixes-empty">No remix projects yet. Submit a remix from Inspire to analyze a video and generate with Seedance.</div>';
+            '<div class="remixes-empty">No projects yet. Submit a remix from Inspire or generate from Seedance-2.</div>';
           return;
         }
 
@@ -2811,7 +3269,8 @@
           completed: ["Completed", "remix-card-badge--completed"],
           processing: ["In progress", "remix-card-badge--processing"],
           failed: ["Failed", "remix-card-badge--failed"],
-          fal_skipped: ["Skipped", "remix-card-badge--skipped"]
+          fal_skipped: ["Skipped", "remix-card-badge--skipped"],
+          replicate_skipped: ["Skipped", "remix-card-badge--skipped"]
         };
 
         list.forEach(function (p) {
@@ -2828,6 +3287,45 @@
           badge.classList.add(bm[1]);
           badge.textContent = bm[0];
           thumb.appendChild(badge);
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "remix-card-delete";
+          delBtn.setAttribute("aria-label", "Delete project");
+          delBtn.title = "Delete project";
+          delBtn.textContent = "×";
+          delBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            const name = p.titleLine || "Project #" + p.number;
+            if (
+              !window.confirm(
+                "Delete “" + name + "”? This cannot be undone."
+              )
+            ) {
+              return;
+            }
+            delBtn.disabled = true;
+            fetch("/api/remix-projects/" + encodeURIComponent(p.id), {
+              method: "DELETE"
+            })
+              .then(function (res) {
+                return res.json().then(function (data) {
+                  if (!res.ok) throw new Error(data.error || res.statusText);
+                  return data;
+                });
+              })
+              .then(function () {
+                if (remixOutputLayer && !remixOutputLayer.hidden) {
+                  closeRemixOutputModal();
+                }
+                return fetchRemixProjects();
+              })
+              .catch(function (err) {
+                alert(String(err.message || err));
+                delBtn.disabled = false;
+              });
+          });
+          thumb.appendChild(delBtn);
 
           if (p.mediaUrl && p.status === "completed") {
             const v = document.createElement("video");
@@ -2870,7 +3368,9 @@
           body.appendChild(meta);
           if (
             p.falError &&
-            (p.status === "failed" || p.status === "fal_skipped")
+            (p.status === "failed" ||
+              p.status === "fal_skipped" ||
+              p.status === "replicate_skipped")
           ) {
             const err = document.createElement("p");
             err.className = "remix-card-meta";
@@ -2896,6 +3396,17 @@
       navInspire.addEventListener("click", function () {
         setMainView("inspire");
       });
+      if (navSeedance2) {
+        navSeedance2.addEventListener("click", function () {
+          setMainView("seedance2");
+        });
+        navSeedance2.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setMainView("seedance2");
+          }
+        });
+      }
       navRemixes.addEventListener("click", function () {
         setMainView("remixes");
         fetchRemixProjects();
@@ -2913,6 +3424,315 @@
           fetchRemixProjects();
         }
       });
+
+      (function initSeedance2Form() {
+        const sd2Form = document.getElementById("sd2-form");
+        const sd2Status = document.getElementById("sd2-status");
+        const sd2Submit = document.getElementById("sd2-submit");
+        if (!sd2Form || !sd2Submit) return;
+
+        const sd2ImageInput = document.getElementById("sd2-image");
+        const sd2LastFrameInput = document.getElementById("sd2-last-frame");
+        const sd2RefImagesInput = document.getElementById("sd2-ref-images");
+        const sd2RefVideosInput = document.getElementById("sd2-ref-videos");
+        const sd2RefAudiosInput = document.getElementById("sd2-ref-audios");
+        const sd2ImageField = document.getElementById("sd2-image-field");
+        const sd2LastFrameField = document.getElementById("sd2-last-frame-field");
+        const sd2RefImagesField = document.getElementById("sd2-ref-images-field");
+
+        const sd2MultiStore = {
+          reference_images: [],
+          reference_videos: [],
+          reference_audios: []
+        };
+        const sd2ThumbUrls = new Map();
+
+        const sd2DurationSlider = document.getElementById("sd2-duration-slider");
+        const sd2DurationValue = document.getElementById("sd2-duration-value");
+        const sd2DurationHidden = document.getElementById("sd2-duration-hidden");
+        const sd2DurationIntelligent = document.getElementById("sd2-duration-intelligent");
+
+        function sd2RevokeThumbUrls(files) {
+          (files || []).forEach(function (file) {
+            const url = sd2ThumbUrls.get(file);
+            if (url) {
+              URL.revokeObjectURL(url);
+              sd2ThumbUrls.delete(file);
+            }
+          });
+        }
+
+        function sd2SyncDurationUi() {
+          const intelligent = sd2DurationIntelligent && sd2DurationIntelligent.checked;
+          if (sd2DurationSlider) {
+            sd2DurationSlider.disabled = intelligent;
+          }
+          if (sd2DurationHidden) {
+            sd2DurationHidden.value = intelligent
+              ? "-1"
+              : sd2DurationSlider
+                ? sd2DurationSlider.value
+                : "5";
+          }
+          if (sd2DurationValue && sd2DurationSlider) {
+            sd2DurationValue.textContent = intelligent
+              ? "auto"
+              : sd2DurationSlider.value + " s";
+          }
+        }
+
+        if (sd2DurationSlider) {
+          sd2DurationSlider.addEventListener("input", sd2SyncDurationUi);
+        }
+        if (sd2DurationIntelligent) {
+          sd2DurationIntelligent.addEventListener("change", sd2SyncDurationUi);
+        }
+        sd2SyncDurationUi();
+
+        function sd2CountFiles(input) {
+          return input && input.files ? input.files.length : 0;
+        }
+
+        function sd2HasImageMode() {
+          return sd2CountFiles(sd2ImageInput) > 0;
+        }
+
+        function sd2HasRefImages() {
+          return sd2MultiStore.reference_images.length > 0;
+        }
+
+        function sd2SyncExclusivity() {
+          const imageMode = sd2HasImageMode();
+          const refMode = sd2HasRefImages();
+          if (sd2RefImagesField) {
+            sd2RefImagesField.classList.toggle("sd2-field--disabled", imageMode);
+          }
+          if (sd2ImageField) {
+            sd2ImageField.classList.toggle("sd2-field--disabled", refMode);
+          }
+          if (sd2LastFrameField) {
+            const disableLast = refMode || !imageMode;
+            sd2LastFrameField.classList.toggle("sd2-field--disabled", disableLast);
+          }
+        }
+
+        function sd2RenderFileList(listEl, files, onRemove) {
+          if (!listEl) return;
+          listEl.innerHTML = "";
+          files.forEach(function (file, index) {
+            const li = document.createElement("li");
+            li.textContent = file.name;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "sd2-file-remove";
+            btn.textContent = "Remove";
+            btn.addEventListener("click", function () {
+              onRemove(index);
+            });
+            li.appendChild(btn);
+            listEl.appendChild(li);
+          });
+        }
+
+        function sd2RenderImageThumbs(gridEl, files, onRemove) {
+          if (!gridEl) return;
+          gridEl.innerHTML = "";
+          if (!files || !files.length) {
+            return;
+          }
+          files.forEach(function (file, index) {
+            if (!file.type || !file.type.startsWith("image/")) {
+              return;
+            }
+            let url = sd2ThumbUrls.get(file);
+            if (!url) {
+              url = URL.createObjectURL(file);
+              sd2ThumbUrls.set(file, url);
+            }
+            const box = document.createElement("div");
+            box.className = "sd2-thumb";
+            box.title = file.name;
+            const img = document.createElement("img");
+            img.src = url;
+            img.alt = file.name;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "sd2-thumb-remove";
+            btn.setAttribute("aria-label", "Remove " + file.name);
+            btn.textContent = "×";
+            btn.addEventListener("click", function () {
+              onRemove(index);
+            });
+            box.appendChild(img);
+            box.appendChild(btn);
+            gridEl.appendChild(box);
+          });
+        }
+
+        function sd2ApplyFilesToInput(input, files) {
+          if (!input) return;
+          const dt = new DataTransfer();
+          files.forEach(function (f) {
+            dt.items.add(f);
+          });
+          input.files = dt.files;
+        }
+
+        function sd2BindSingleImage(input, previewId) {
+          const gridEl = document.getElementById(previewId);
+          if (!input) return;
+          input.addEventListener("change", function () {
+            const prev = input._sd2PrevFile;
+            if (prev) {
+              sd2RevokeThumbUrls([prev]);
+            }
+            const file = input.files && input.files[0];
+            input._sd2PrevFile = file || null;
+            sd2RenderImageThumbs(gridEl, file ? [file] : [], function () {
+              if (file) {
+                sd2RevokeThumbUrls([file]);
+              }
+              input.value = "";
+              input._sd2PrevFile = null;
+              sd2RenderImageThumbs(gridEl, [], function () {});
+              sd2SyncExclusivity();
+            });
+            sd2SyncExclusivity();
+          });
+        }
+
+        function sd2BindMulti(field, input, listId, max, previewId) {
+          const listEl = listId ? document.getElementById(listId) : null;
+          const gridEl = previewId ? document.getElementById(previewId) : null;
+          if (!input) return;
+          function rerenderMulti() {
+            const onRemove = function (idx) {
+              const removed = sd2MultiStore[field].splice(idx, 1);
+              sd2RevokeThumbUrls(removed);
+              sd2ApplyFilesToInput(input, sd2MultiStore[field]);
+              rerenderMulti();
+              if (field === "reference_images") sd2SyncExclusivity();
+            };
+            if (field === "reference_images" && gridEl) {
+              sd2RenderImageThumbs(gridEl, sd2MultiStore[field], onRemove);
+            } else if (listEl) {
+              sd2RenderFileList(listEl, sd2MultiStore[field], onRemove);
+            }
+          }
+          input.addEventListener("change", function () {
+            const picked = input.files ? Array.prototype.slice.call(input.files) : [];
+            input.value = "";
+            picked.forEach(function (f) {
+              if (sd2MultiStore[field].length < max) {
+                sd2MultiStore[field].push(f);
+              }
+            });
+            sd2ApplyFilesToInput(input, sd2MultiStore[field]);
+            rerenderMulti();
+            if (field === "reference_images") sd2SyncExclusivity();
+          });
+        }
+
+        sd2BindSingleImage(sd2ImageInput, "sd2-image-previews");
+        sd2BindSingleImage(sd2LastFrameInput, "sd2-last-frame-previews");
+        sd2BindMulti("reference_images", sd2RefImagesInput, null, 9, "sd2-ref-images-previews");
+        sd2BindMulti("reference_videos", sd2RefVideosInput, "sd2-ref-videos-list", 3);
+        sd2BindMulti("reference_audios", sd2RefAudiosInput, "sd2-ref-audios-list", 3);
+        sd2SyncExclusivity();
+
+        document.querySelectorAll("[data-sd2-pick]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const id = btn.getAttribute("data-sd2-pick");
+            const input = document.getElementById(id);
+            if (input && !btn.disabled) input.click();
+          });
+        });
+
+        sd2Form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          if (sd2Status) {
+            sd2Status.textContent = "";
+            sd2Status.classList.remove("sd2-status--error");
+          }
+
+          const prompt = (document.getElementById("sd2-prompt").value || "").trim();
+          if (!prompt) {
+            if (sd2Status) {
+              sd2Status.textContent = "prompt is required.";
+              sd2Status.classList.add("sd2-status--error");
+            }
+            return;
+          }
+
+          if (sd2HasImageMode() && sd2HasRefImages()) {
+            if (sd2Status) {
+              sd2Status.textContent =
+                "image cannot be used together with reference_images.";
+              sd2Status.classList.add("sd2-status--error");
+            }
+            return;
+          }
+          if (sd2CountFiles(sd2LastFrameInput) > 0 && !sd2HasImageMode()) {
+            if (sd2Status) {
+              sd2Status.textContent = "last_frame_image requires image (first frame).";
+              sd2Status.classList.add("sd2-status--error");
+            }
+            return;
+          }
+          if (
+            sd2MultiStore.reference_audios.length > 0 &&
+            sd2MultiStore.reference_images.length === 0 &&
+            sd2MultiStore.reference_videos.length === 0
+          ) {
+            if (sd2Status) {
+              sd2Status.textContent =
+                "reference_audios requires at least one reference image or video.";
+              sd2Status.classList.add("sd2-status--error");
+            }
+            return;
+          }
+
+          sd2SyncDurationUi();
+          const fd = new FormData(sd2Form);
+          const genCb = document.getElementById("sd2-generate-audio");
+          if (genCb && !genCb.checked) {
+            fd.set("generate_audio", "0");
+          }
+          if (sd2DurationHidden) {
+            fd.set("duration", sd2DurationHidden.value);
+          }
+
+          sd2Submit.disabled = true;
+          const prev = sd2Submit.textContent;
+          sd2Submit.textContent = "Sending…";
+          if (sd2Status) sd2Status.textContent = "Creating project…";
+
+          fetch("/api/seedance2/generate", { method: "POST", body: fd })
+            .then(function (res) {
+              return res.json().then(function (data) {
+                if (!res.ok) throw new Error(data.error || res.statusText);
+                return data;
+              });
+            })
+            .then(function () {
+              if (sd2Status) sd2Status.textContent = "";
+              setMainView("remixes");
+              return fetchRemixProjects().then(function () {
+                startRemixesPoll();
+              });
+            })
+            .catch(function (err) {
+              if (sd2Status) {
+                sd2Status.textContent = String(err.message || err);
+                sd2Status.classList.add("sd2-status--error");
+              }
+            })
+            .finally(function () {
+              sd2Submit.disabled = false;
+              sd2Submit.textContent = prev;
+            });
+        });
+      })();
 
       document.getElementById("remixes-refresh").addEventListener("click", function () {
         fetchRemixProjects();

@@ -31,6 +31,10 @@ const MAX_NOTES = Math.min(
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 const GEMINI_REMIX_MODEL = process.env.GEMINI_REMIX_MODEL || GEMINI_MODEL;
 const SEEDANCE_MODEL = "bytedance/seedance-2.0/text-to-video";
+const REPLICATE_SEEDANCE_MODEL = "bytedance/seedance-2.0";
+const REPLICATE_API = "https://api.replicate.com/v1";
+const SEEDANCE2_INPUT_META = "seedance2-input.json";
+const SEEDANCE2_INPUTS_DIR = "inputs";
 const SEEDANCE_PROMPT_MAX = Math.min(
   12000,
   Math.max(2000, Number(process.env.SEEDANCE_PROMPT_MAX) || 9000)
@@ -533,20 +537,605 @@ function configureFal() {
   return true;
 }
 
-async function downloadUrlToFile(url, destPath) {
-  const res = await fetch(url, { redirect: "follow" });
+async function downloadUrlToFile(url, destPath, opts) {
+  const relaxedTls = Boolean(opts && opts.relaxedTls);
+  const res = relaxedTls
+    ? await replicateFetch(url, { redirect: "follow" })
+    : await fetch(url, { redirect: "follow" });
+  const label = relaxedTls ? "[Replicate]" : "[fal.ai]";
   if (!res.ok) {
     const hint = res.statusText ? " " + res.statusText : "";
     throw new Error(
-      "[fal.ai] Failed to download generated video (HTTP " +
-        res.status +
-        hint +
-        ")"
+      label + " Failed to download generated video (HTTP " + res.status + hint + ")"
     );
   }
   const buf = Buffer.from(await res.arrayBuffer());
   await fs.promises.mkdir(path.dirname(destPath), { recursive: true });
   await fs.promises.writeFile(destPath, buf);
+}
+
+function replicateTlsInsecureEnabled() {
+  const v = process.env.REPLICATE_TLS_INSECURE;
+  return v === "1" || v === "true" || String(v || "").toLowerCase() === "yes";
+}
+
+function isTlsVerifyError(err) {
+  const c = err && err.cause;
+  if (!c) {
+    return false;
+  }
+  return (
+    c.code === "UNABLE_TO_VERIFY_LEAF_SIGNATURE" ||
+    c.code === "SELF_SIGNED_CERT_IN_CHAIN" ||
+    c.code === "CERT_HAS_EXPIRED" ||
+    /certificate/i.test(String(c.message || ""))
+  );
+}
+
+/**
+ * fetch() for Replicate; on Windows/proxy TLS errors retries with relaxed verify.
+ */
+async function replicateFetch(url, options, tlsMode) {
+  const opts = Object.assign({}, options || {});
+  const insecure =
+    tlsMode === "insecure" ||
+    (tlsMode !== "strict" && replicateTlsInsecureEnabled());
+  if (insecure) {
+    const prev = process.env.NODE_TLS_REJECT_UNAUTHORIZED;
+    process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+    try {
+      return await fetch(url, opts);
+    } finally {
+      if (prev === undefined) {
+        delete process.env.NODE_TLS_REJECT_UNAUTHORIZED;
+      } else {
+        process.env.NODE_TLS_REJECT_UNAUTHORIZED = prev;
+      }
+    }
+  }
+  try {
+    return await fetch(url, opts);
+  } catch (err) {
+    if (!isTlsVerifyError(err)) {
+      throw err;
+    }
+    console.warn(
+      "[Replicate] TLS verify failed; retrying with relaxed TLS. " +
+        "Add REPLICATE_TLS_INSECURE=1 to .env to skip the failed attempt."
+    );
+    return replicateFetch(url, options, "insecure");
+  }
+}
+
+function getReplicateToken() {
+  const k = process.env.REPLICATE_API_TOKEN;
+  if (!k || !String(k).trim()) {
+    return null;
+  }
+  return String(k).trim();
+}
+
+function configureReplicate() {
+  return Boolean(getReplicateToken());
+}
+
+function formatReplicateError(err) {
+  if (err == null) {
+    return "[Replicate] Unknown error";
+  }
+  if (typeof err === "string") {
+    return err.startsWith("[Replicate]") ? err : "[Replicate] " + err;
+  }
+  const parts = ["[Replicate]"];
+  if (err.message) {
+    parts.push(String(err.message));
+  }
+  if (err.cause && err.cause.code) {
+    parts.push("code=" + String(err.cause.code));
+  }
+  if (err.cause && err.cause.message && err.cause.message !== err.message) {
+    parts.push(String(err.cause.message));
+  }
+  if (typeof err.status === "number") {
+    parts.push("HTTP " + String(err.status));
+  }
+  if (err.detail != null) {
+    parts.push("detail=" + jsonTrimForError(err.detail, 2200));
+  }
+  if (isTlsVerifyError(err) && !replicateTlsInsecureEnabled()) {
+    parts.push(
+      "Fix: add REPLICATE_TLS_INSECURE=1 to .env (local dev) and restart the server"
+    );
+  }
+  return parts.filter(Boolean).join(" | ");
+}
+
+function parseGenerateAudioFlag(body) {
+  const v = body && body.generate_audio;
+  if (v === undefined || v === null || v === "") {
+    return true;
+  }
+  if (v === false || v === 0) {
+    return false;
+  }
+  const s = String(v).trim().toLowerCase();
+  if (s === "0" || s === "false" || s === "off" || s === "no") {
+    return false;
+  }
+  return true;
+}
+
+function parseOptionalDuration(body) {
+  const raw = body && body.duration;
+  if (raw === undefined || raw === null || String(raw).trim() === "") {
+    return undefined;
+  }
+  const n = parseInt(String(raw).trim(), 10);
+  if (!Number.isFinite(n)) {
+    return null;
+  }
+  return n;
+}
+
+function parseOptionalSelect(body, field) {
+  const s = String((body && body[field]) || "").trim();
+  return s || undefined;
+}
+
+function validateSeedance2Request(body, files) {
+  const prompt = String((body && body.prompt) || "").trim();
+  if (!prompt) {
+    return "prompt is required";
+  }
+  const imageFiles = (files && files.image) || [];
+  const refImageFiles = (files && files.reference_images) || [];
+  const lastFrameFiles = (files && files.last_frame_image) || [];
+  const refVideoFiles = (files && files.reference_videos) || [];
+  const refAudioFiles = (files && files.reference_audios) || [];
+
+  if (imageFiles.length && refImageFiles.length) {
+    return "image cannot be used together with reference_images (Replicate constraint)";
+  }
+  if (lastFrameFiles.length && !imageFiles.length) {
+    return "last_frame_image requires image (first frame)";
+  }
+  if (refAudioFiles.length && !refImageFiles.length && !refVideoFiles.length) {
+    return "reference_audios requires at least one reference_images or reference_videos entry";
+  }
+
+  const duration = parseOptionalDuration(body);
+  if (duration === null) {
+    return "duration must be an integer (-1 for intelligent duration, or seconds)";
+  }
+
+  const resolution = parseOptionalSelect(body, "resolution");
+  if (
+    resolution &&
+    resolution !== "480p" &&
+    resolution !== "720p" &&
+    resolution !== "1080p"
+  ) {
+    return "resolution must be 480p, 720p, or 1080p";
+  }
+
+  const aspectRatio = parseOptionalSelect(body, "aspect_ratio");
+  const allowedRatios = [
+    "adaptive",
+    "16:9",
+    "4:3",
+    "1:1",
+    "3:4",
+    "9:16",
+    "21:9"
+  ];
+  if (aspectRatio && allowedRatios.indexOf(aspectRatio) === -1) {
+    return "aspect_ratio must be one of: " + allowedRatios.join(", ");
+  }
+
+  return null;
+}
+
+async function replicateApiRequest(apiPath, options) {
+  const token = getReplicateToken();
+  if (!token) {
+    throw new Error("REPLICATE_API_TOKEN is not set");
+  }
+  const url = apiPath.startsWith("http") ? apiPath : REPLICATE_API + apiPath;
+  const headers = Object.assign(
+    { Authorization: "Bearer " + token },
+    (options && options.headers) || {}
+  );
+  const res = await replicateFetch(url, Object.assign({}, options, { headers: headers }));
+  const text = await res.text();
+  let data = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = { raw: text };
+  }
+  if (!res.ok) {
+    const err = new Error(
+      (data && (data.detail || data.title)) ||
+        res.statusText ||
+        "Replicate API error"
+    );
+    err.status = res.status;
+    err.detail = data;
+    throw err;
+  }
+  return data;
+}
+
+async function uploadLocalFileToReplicate(absPath, mimeType) {
+  const token = getReplicateToken();
+  if (!token) {
+    throw new Error("REPLICATE_API_TOKEN is not set");
+  }
+  const buf = await fs.promises.readFile(absPath);
+  const name = path.basename(absPath);
+  const form = new FormData();
+  const blob = new Blob([buf], { type: mimeType || "application/octet-stream" });
+  form.append("content", blob, name);
+  const res = await replicateFetch(REPLICATE_API + "/files", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token },
+    body: form
+  });
+  const text = await res.text();
+  let data = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = null;
+  }
+  if (!res.ok) {
+    throw new Error(
+      (data && data.detail) || "Replicate file upload failed (HTTP " + res.status + ")"
+    );
+  }
+  const url =
+    (data && data.urls && (data.urls.get || data.urls.download)) || null;
+  if (!url) {
+    throw new Error("Replicate file upload returned no URL");
+  }
+  return url;
+}
+
+async function resolveReplicateFileValue(absPath, mimeType) {
+  const stat = await fs.promises.stat(absPath);
+  if (stat.size <= 8 * 1024 * 1024 && /^image\//i.test(mimeType || "")) {
+    const buf = await fs.promises.readFile(absPath);
+    return "data:" + (mimeType || "image/png") + ";base64," + buf.toString("base64");
+  }
+  return uploadLocalFileToReplicate(absPath, mimeType);
+}
+
+function extractReplicateOutputUrl(output) {
+  if (!output) {
+    return null;
+  }
+  if (typeof output === "string") {
+    return output;
+  }
+  if (Array.isArray(output)) {
+    for (let i = 0; i < output.length; i++) {
+      const u = extractReplicateOutputUrl(output[i]);
+      if (u) {
+        return u;
+      }
+    }
+    return null;
+  }
+  if (typeof output === "object" && output.url) {
+    return String(output.url);
+  }
+  return null;
+}
+
+async function waitForReplicatePrediction(predictionId, timeoutMs) {
+  const limit = timeoutMs || 35 * 60 * 1000;
+  const start = Date.now();
+  while (Date.now() - start < limit) {
+    const pred = await replicateApiRequest("/predictions/" + predictionId, {
+      method: "GET"
+    });
+    if (pred.status === "succeeded") {
+      return pred.output;
+    }
+    if (pred.status === "failed" || pred.status === "canceled") {
+      throw new Error(pred.error || "Replicate prediction " + pred.status);
+    }
+    await sleep(3000);
+  }
+  throw new Error("Timed out waiting for Replicate prediction");
+}
+
+function seedance2ProjectDir(projectId) {
+  return path.join(REMIX_DIR, projectId);
+}
+
+function loadSeedance2InputMeta(projectId) {
+  const p = path.join(seedance2ProjectDir(projectId), SEEDANCE2_INPUT_META);
+  if (!fs.existsSync(p)) {
+    return null;
+  }
+  return JSON.parse(fs.readFileSync(p, "utf8"));
+}
+
+function formatSeedance2PromptDump(meta, replicateInput) {
+  const lines = [
+    "=== Seedance-2 (Replicate bytedance/seedance-2.0) ===",
+    "",
+    "Prompt:",
+    String(meta.prompt || ""),
+    ""
+  ];
+  if (meta.duration !== undefined && meta.duration !== null) {
+    lines.push("duration: " + String(meta.duration));
+  }
+  if (meta.resolution) {
+    lines.push("resolution: " + meta.resolution);
+  }
+  if (meta.aspect_ratio) {
+    lines.push("aspect_ratio: " + meta.aspect_ratio);
+  }
+  lines.push("generate_audio: " + String(meta.generate_audio !== false));
+  if (meta.files) {
+    lines.push("", "Attached files:");
+    Object.keys(meta.files).forEach(function (key) {
+      const val = meta.files[key];
+      if (Array.isArray(val)) {
+        val.forEach(function (name, i) {
+          lines.push("  " + key + "[" + i + "]: " + name);
+        });
+      } else if (val) {
+        lines.push("  " + key + ": " + val);
+      }
+    });
+  }
+  lines.push("", "=== Replicate API input (file fields as URLs) ===");
+  lines.push(JSON.stringify(replicateInput, null, 2));
+  return lines.join("\n");
+}
+
+async function buildReplicateInputFromMeta(projectId, meta) {
+  const inputsDir = path.join(seedance2ProjectDir(projectId), SEEDANCE2_INPUTS_DIR);
+  const input = { prompt: String(meta.prompt || "").trim() };
+
+  if (meta.duration !== undefined && meta.duration !== null) {
+    input.duration = meta.duration;
+  }
+  if (meta.resolution) {
+    input.resolution = meta.resolution;
+  }
+  if (meta.aspect_ratio) {
+    input.aspect_ratio = meta.aspect_ratio;
+  }
+  if (meta.generate_audio === false) {
+    input.generate_audio = false;
+  } else {
+    input.generate_audio = true;
+  }
+
+  const files = meta.files || {};
+  if (files.image) {
+    const abs = path.join(inputsDir, files.image);
+    input.image = await resolveReplicateFileValue(abs, meta.mimeTypes?.image);
+  }
+  if (files.last_frame_image) {
+    const abs = path.join(inputsDir, files.last_frame_image);
+    input.last_frame_image = await resolveReplicateFileValue(
+      abs,
+      meta.mimeTypes?.last_frame_image
+    );
+  }
+  if (files.reference_images && files.reference_images.length) {
+    input.reference_images = [];
+    for (let i = 0; i < files.reference_images.length; i++) {
+      const abs = path.join(inputsDir, files.reference_images[i]);
+      input.reference_images.push(
+        await resolveReplicateFileValue(
+          abs,
+          meta.mimeTypes?.reference_images?.[i]
+        )
+      );
+    }
+  }
+  if (files.reference_videos && files.reference_videos.length) {
+    input.reference_videos = [];
+    for (let i = 0; i < files.reference_videos.length; i++) {
+      const abs = path.join(inputsDir, files.reference_videos[i]);
+      input.reference_videos.push(
+        await resolveReplicateFileValue(
+          abs,
+          meta.mimeTypes?.reference_videos?.[i]
+        )
+      );
+    }
+  }
+  if (files.reference_audios && files.reference_audios.length) {
+    input.reference_audios = [];
+    for (let i = 0; i < files.reference_audios.length; i++) {
+      const abs = path.join(inputsDir, files.reference_audios[i]);
+      input.reference_audios.push(
+        await resolveReplicateFileValue(
+          abs,
+          meta.mimeTypes?.reference_audios?.[i]
+        )
+      );
+    }
+  }
+
+  return input;
+}
+
+async function runReplicateSeedanceAndSave(projectId, meta) {
+  if (!configureReplicate()) {
+    throw new Error("REPLICATE_API_TOKEN is not set");
+  }
+  const replicateInput = await buildReplicateInputFromMeta(projectId, meta);
+  saveSeedancePromptFile(projectId, formatSeedance2PromptDump(meta, replicateInput));
+
+  const created = await replicateApiRequest(
+    "/models/" + REPLICATE_SEEDANCE_MODEL + "/predictions",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ input: replicateInput })
+    }
+  );
+  const predictionId = created && created.id;
+  if (!predictionId) {
+    throw new Error("Replicate returned no prediction id");
+  }
+
+  const output = await waitForReplicatePrediction(predictionId);
+  const videoUrl = extractReplicateOutputUrl(output);
+  if (!videoUrl) {
+    throw new Error(
+      "Replicate completed but response had no video URL | payload=" +
+        jsonTrimForError(output, 2200)
+    );
+  }
+  const outPath = path.join(seedance2ProjectDir(projectId), "output.mp4");
+  await downloadUrlToFile(videoUrl, outPath, { relaxedTls: true });
+  return outPath;
+}
+
+async function processSeedance2Job(projectId) {
+  const cur = findRemixProject(projectId);
+  if (!cur || cur.projectType !== "seedance2") {
+    console.warn("processSeedance2Job: missing or wrong project", projectId);
+    return;
+  }
+
+  let meta;
+  try {
+    meta = loadSeedance2InputMeta(projectId);
+    if (!meta) {
+      throw new Error("Missing seedance2-input.json");
+    }
+
+    if (configureReplicate()) {
+      try {
+        await runReplicateSeedanceAndSave(projectId, meta);
+        upsertRemixProject({
+          id: projectId,
+          status: "completed",
+          updatedAt: new Date().toISOString(),
+          videoFile: "output.mp4",
+          itemsCount: 1,
+          falError: null
+        });
+      } catch (e) {
+        console.error("Replicate / Seedance-2 error:", e);
+        upsertRemixProject({
+          id: projectId,
+          status: "failed",
+          updatedAt: new Date().toISOString(),
+          falError: storeFalErrorMessage(formatReplicateError(e)),
+          itemsCount: 0
+        });
+      }
+    } else {
+      const replicateInput = await buildReplicateInputFromMeta(projectId, meta);
+      saveSeedancePromptFile(
+        projectId,
+        formatSeedance2PromptDump(meta, replicateInput)
+      );
+      upsertRemixProject({
+        id: projectId,
+        status: "replicate_skipped",
+        updatedAt: new Date().toISOString(),
+        falError: "REPLICATE_API_TOKEN not configured on the server",
+        itemsCount: 0
+      });
+    }
+  } catch (e) {
+    console.error("processSeedance2Job:", e);
+    upsertRemixProject({
+      id: projectId,
+      status: "failed",
+      updatedAt: new Date().toISOString(),
+      falError: e.message || String(e),
+      itemsCount: 0,
+      titleLine:
+        "Project #" +
+        (cur && cur.number) +
+        " | Seedance-2 | Failed | " +
+        String((cur && cur.seedance2PromptExcerpt) || "generation").slice(0, 48)
+    });
+  }
+}
+
+function moveSeedance2UploadsToProject(projectId, files, body) {
+  const projectDir = seedance2ProjectDir(projectId);
+  const inputsDir = path.join(projectDir, SEEDANCE2_INPUTS_DIR);
+  fs.mkdirSync(inputsDir, { recursive: true });
+
+  const fileMeta = {};
+  const mimeTypes = {};
+
+  function storeOne(field, file, index) {
+    if (!file) return;
+    const ext =
+      path.extname(file.originalname || "") ||
+      (field === "reference_audios"
+        ? ".mp3"
+        : field === "reference_videos"
+          ? ".mp4"
+          : ".png");
+    const safeExt = /^\.[a-zA-Z0-9]{1,8}$/.test(ext) ? ext : ".bin";
+    const base =
+      field +
+      (index != null ? "-" + String(index) : "") +
+      safeExt;
+    const dest = path.join(inputsDir, base);
+    fs.renameSync(file.path, dest);
+    if (index != null) {
+      if (!fileMeta[field]) fileMeta[field] = [];
+      fileMeta[field].push(base);
+      if (!mimeTypes[field]) mimeTypes[field] = [];
+      mimeTypes[field][index] = file.mimetype;
+    } else {
+      fileMeta[field] = base;
+      mimeTypes[field] = file.mimetype;
+    }
+  }
+
+  const imageList = (files && files.image) || [];
+  if (imageList[0]) storeOne("image", imageList[0], null);
+  const lastList = (files && files.last_frame_image) || [];
+  if (lastList[0]) storeOne("last_frame_image", lastList[0], null);
+  const refImg = (files && files.reference_images) || [];
+  for (let i = 0; i < refImg.length; i++) {
+    storeOne("reference_images", refImg[i], i);
+  }
+  const refVid = (files && files.reference_videos) || [];
+  for (let i = 0; i < refVid.length; i++) {
+    storeOne("reference_videos", refVid[i], i);
+  }
+  const refAud = (files && files.reference_audios) || [];
+  for (let i = 0; i < refAud.length; i++) {
+    storeOne("reference_audios", refAud[i], i);
+  }
+
+  const duration = parseOptionalDuration(body);
+  const meta = {
+    prompt: String(body.prompt || "").trim(),
+    duration: duration,
+    resolution: parseOptionalSelect(body, "resolution"),
+    aspect_ratio: parseOptionalSelect(body, "aspect_ratio"),
+    generate_audio: parseGenerateAudioFlag(body),
+    files: fileMeta,
+    mimeTypes: mimeTypes
+  };
+  fs.writeFileSync(
+    path.join(projectDir, SEEDANCE2_INPUT_META),
+    JSON.stringify(meta, null, 2),
+    "utf8"
+  );
+  return meta;
 }
 
 async function runSeedanceAndSave(projectId, breakdownText, seedanceOpts) {
@@ -943,6 +1532,46 @@ const upload = multer({
   }
 });
 
+const seedance2Upload = multer({
+  dest: TMP_DIR,
+  limits: { fileSize: MAX_UPLOAD_BYTES, files: 17 },
+  fileFilter: function (_req, file, cb) {
+    const mt = String(file.mimetype || "");
+    const fn = file.fieldname;
+    if (fn === "image" || fn === "last_frame_image" || fn === "reference_images") {
+      if (!mt.startsWith("image/")) {
+        cb(new Error(fn + " must be an image file"));
+        return;
+      }
+      cb(null, true);
+      return;
+    }
+    if (fn === "reference_videos") {
+      if (!mt.startsWith("video/")) {
+        cb(new Error("reference_videos must be video files"));
+        return;
+      }
+      cb(null, true);
+      return;
+    }
+    if (fn === "reference_audios") {
+      if (!mt.startsWith("audio/")) {
+        cb(new Error("reference_audios must be audio files"));
+        return;
+      }
+      cb(null, true);
+      return;
+    }
+    cb(new Error("Unexpected field name: " + fn));
+  }
+}).fields([
+  { name: "image", maxCount: 1 },
+  { name: "last_frame_image", maxCount: 1 },
+  { name: "reference_images", maxCount: 9 },
+  { name: "reference_videos", maxCount: 3 },
+  { name: "reference_audios", maxCount: 3 }
+]);
+
 ensureDirs();
 
 const app = express();
@@ -960,7 +1589,8 @@ app.get("/api/health", function (_req, res) {
     geminiConfigured: Boolean(
       process.env.GEMINI_API_KEY && String(process.env.GEMINI_API_KEY).trim()
     ),
-    falConfigured: Boolean(process.env.FAL_KEY && String(process.env.FAL_KEY).trim())
+    falConfigured: Boolean(process.env.FAL_KEY && String(process.env.FAL_KEY).trim()),
+    replicateConfigured: configureReplicate()
   });
 });
 
@@ -980,10 +1610,14 @@ app.get("/api/remix-projects", function (_req, res) {
           status: p.status,
           createdAt: p.createdAt,
           itemsCount: p.itemsCount,
+          projectType: p.projectType || "remix",
           sourceVideoId: p.sourceVideoId,
           sourceFileName: p.sourceFileName,
           falError:
-            p.falError && (p.status === "failed" || p.status === "fal_skipped")
+            p.falError &&
+            (p.status === "failed" ||
+              p.status === "fal_skipped" ||
+              p.status === "replicate_skipped")
               ? String(p.falError)
               : null,
           mediaUrl:
@@ -1020,6 +1654,39 @@ app.get("/api/remix-projects/:id/video", function (req, res) {
   res.sendFile(abs);
 });
 
+function deleteRemixProjectById(projectId) {
+  const idx = loadRemixIndex();
+  const i = idx.projects.findIndex(function (p) {
+    return p.id === projectId;
+  });
+  if (i < 0) {
+    return false;
+  }
+  idx.projects.splice(i, 1);
+  saveRemixIndex(idx);
+  const dir = path.join(REMIX_DIR, projectId);
+  fs.rmSync(dir, { recursive: true, force: true });
+  return true;
+}
+
+app.delete("/api/remix-projects/:id", function (req, res) {
+  const id = safeRemixProjectId(req.params.id);
+  if (!id) {
+    res.status(400).json({ error: "Invalid id" });
+    return;
+  }
+  try {
+    if (!deleteRemixProjectById(id)) {
+      res.status(404).json({ error: "Project not found" });
+      return;
+    }
+    res.json({ ok: true, deleted: id });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ error: "Failed to delete project" });
+  }
+});
+
 app.get("/api/remix-projects/:id/seedance-prompt", function (req, res) {
   const id = safeRemixProjectId(req.params.id);
   if (!id) {
@@ -1046,6 +1713,105 @@ app.get("/api/remix-projects/:id/seedance-prompt", function (req, res) {
     res.status(500).json({ error: "Failed to read prompt file" });
   }
 });
+
+app.post(
+  "/api/seedance2/generate",
+  function (req, res, next) {
+    seedance2Upload(req, res, function (err) {
+      if (err) {
+        next(err);
+        return;
+      }
+      next();
+    });
+  },
+  async function (req, res) {
+    const tmpPaths = [];
+    try {
+      const validationErr = validateSeedance2Request(req.body, req.files);
+      if (validationErr) {
+        res.status(400).json({ error: validationErr });
+        return;
+      }
+
+      const allFiles = req.files || {};
+      Object.keys(allFiles).forEach(function (key) {
+        (allFiles[key] || []).forEach(function (f) {
+          if (f && f.path) {
+            tmpPaths.push(f.path);
+          }
+        });
+      });
+
+      const idx = loadRemixIndex();
+      const projectNumber = idx.nextProjectNumber++;
+      const projectId = crypto.randomUUID();
+      const promptExcerpt = String(req.body.prompt || "")
+        .trim()
+        .slice(0, 72);
+      const titleLine =
+        "Project #" +
+        projectNumber +
+        " | Seedance-2 | In progress | " +
+        (promptExcerpt || "generation");
+
+      fs.mkdirSync(seedance2ProjectDir(projectId), { recursive: true });
+      const meta = moveSeedance2UploadsToProject(projectId, req.files, req.body);
+      tmpPaths.length = 0;
+
+      const project = {
+        id: projectId,
+        number: projectNumber,
+        titleLine: titleLine,
+        status: "processing",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        itemsCount: 0,
+        projectType: "seedance2",
+        sourceVideoId: "seedance2-" + projectId.slice(0, 8),
+        sourceFileName: "Seedance-2",
+        sourceDiskExt: null,
+        mimeType: null,
+        seedance2PromptExcerpt: promptExcerpt,
+        remixNotes: "",
+        deleteAllTexts: false,
+        useFullOriginalLength: true,
+        videoFile: null,
+        falError: null
+      };
+      idx.projects.push(project);
+      saveRemixIndex(idx);
+
+      res.json({
+        ok: true,
+        accepted: true,
+        remixProject: {
+          id: projectId,
+          number: projectNumber,
+          titleLine: titleLine,
+          status: "processing",
+          mediaUrl: null
+        },
+        message:
+          "Seedance-2 project queued. Generation runs in the background — check the Remixes tab."
+      });
+
+      setImmediate(function () {
+        processSeedance2Job(projectId).catch(function (err) {
+          console.error("Background Seedance-2 job:", err);
+        });
+      });
+    } catch (err) {
+      console.error(err);
+      const msg = err && err.message ? err.message : "Seedance-2 request failed";
+      res.status(500).json({ error: msg });
+    } finally {
+      tmpPaths.forEach(function (p) {
+        fs.unlink(p, function () {});
+      });
+    }
+  }
+);
 
 app.post("/api/analyze", upload.single("video"), async function (req, res) {
   let tmpPath = req.file?.path;
